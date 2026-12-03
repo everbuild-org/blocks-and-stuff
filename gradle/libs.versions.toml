@@ -1,5 +1,5 @@
 [versions]
-kotlin-version = "2.4.21"
+kotlin-version = "2.5.0"
 minestom = "26_3-SNAPSHOT"
 tinylog = "2.8.1"
 slf4j = "2.0.20"
