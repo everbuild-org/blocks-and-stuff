@@ -114,7 +114,7 @@ class LoomInventory : Inventory(InventoryType.LOOM, Component.translatable("cont
     private fun selectablePatterns(): List<Holder<BannerPattern>> {
         val pattern = getItemStack(PATTERN_SLOT)
         if (!pattern.isAir) {
-            return pattern.get(DataComponents.PROVIDES_BANNER_PATTERNS)?.toList() ?: emptyList()
+            return patternsProvidedBy(pattern)?.toList() ?: emptyList()
         }
 
         val registry = MinecraftServer.getBannerPatternRegistry()
@@ -127,8 +127,11 @@ class LoomInventory : Inventory(InventoryType.LOOM, Component.translatable("cont
     private fun patternItemPattern(): Holder<BannerPattern>? {
         val pattern = getItemStack(PATTERN_SLOT)
         if (pattern.isAir) return null
-        return pattern.get(DataComponents.PROVIDES_BANNER_PATTERNS)?.firstOrNull()
+        return patternsProvidedBy(pattern)?.firstOrNull()
     }
+
+    private fun patternsProvidedBy(pattern: ItemStack): Iterable<Holder<BannerPattern>>? =
+        pattern.get(DataComponents.PROVIDES_BANNER_PATTERNS)?.resolve(MinecraftServer.getBannerPatternRegistry())
 
     private fun takeResult(event: InventoryPreClickEvent) {
         val result = getItemStack(RESULT_SLOT)

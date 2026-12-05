@@ -5,7 +5,7 @@ import net.minestom.server.coordinate.Point
 import net.minestom.server.instance.block.Block
 import net.minestom.server.instance.block.BlockFace
 import net.minestom.server.instance.block.rule.BlockPlacementRule
-import net.minestom.server.registry.RegistryTag
+import net.minestom.server.registry.HolderSet
 import org.everbuild.blocksandstuff.common.item.DroppedItemFactory
 import org.everbuild.blocksandstuff.common.tag.BlockTags
 
@@ -14,7 +14,7 @@ class TorchPlacementRule(block: Block) : BlockPlacementRule(block) {
     private val fences = tagManager.getTag(Key.key("minecraft:fences"))!!
     private val walls = tagManager.getTag(Key.key("minecraft:walls"))!!
     private val glassPanes = BlockTags.getTaggedWith("blocksandstuff:glass_panes")
-    private val nonFullButPlaceable = RegistryTag.direct(
+    private val nonFullButPlaceable = HolderSet.direct(
         walls.toList()
                 + fences.toList()
                 + glassPanes.toList()
@@ -28,7 +28,7 @@ class TorchPlacementRule(block: Block) : BlockPlacementRule(block) {
     private fun canSupportTorch(instance: Block.Getter, position: Point, blockFace: BlockFace): Boolean {
         val block = instance.getBlock(position)
         val isFullFace = !getIsNotFullFace(instance, position, blockFace)
-        return isFullFace || (blockFace != BlockFace.TOP && nonFullButPlaceable.contains(block))
+        return isFullFace || (blockFace != BlockFace.TOP && nonFullButPlaceable.contains(Block.staticRegistry(), block))
     }
 
     override fun blockPlace(placementState: PlacementState): Block? {

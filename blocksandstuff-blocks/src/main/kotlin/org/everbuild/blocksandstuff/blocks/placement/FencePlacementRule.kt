@@ -25,7 +25,7 @@ class FencePlacementRule(block: Block) : AbstractConnectingBlockPlacementRule(bl
             )
         val isFaceFull = instanceBlock.collisionShape().isFaceFull(blockFace)
 
-        return !cannotConnect.contains(block) && isFaceFull || (canConnectToFence && !isBlockNetherBrickFence) || canFenceGateConnect || (isBlockNetherBrickFence && isInstanceBlockNetherBrickFence)
+        return !cannotConnect.contains(tagManager, block) && isFaceFull || (canConnectToFence && !isBlockNetherBrickFence) || canFenceGateConnect || (isBlockNetherBrickFence && isInstanceBlockNetherBrickFence)
     }
 
     private fun canConnectToFence(block: Block): Boolean {
