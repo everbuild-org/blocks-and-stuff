@@ -4,7 +4,7 @@ import net.minestom.server.coordinate.Point
 import net.minestom.server.instance.block.Block
 import net.minestom.server.instance.block.BlockFace
 import net.minestom.server.instance.block.rule.BlockPlacementRule
-import net.minestom.server.registry.RegistryTag
+import net.minestom.server.registry.HolderSet
 import org.everbuild.blocksandstuff.common.item.DroppedItemFactory
 import org.everbuild.blocksandstuff.common.utils.withDefaultHandler
 
@@ -25,9 +25,9 @@ class TopAttachedVinePlacementRule(block: Block) : BlockPlacementRule(block) {
 
         val below = updateState.instance.getBlock(updateState.blockPosition.add(0.0, -1.0, 0.0))
 
-        if (PLANT_BLOCKS.contains(updateState.currentBlock) && (!below.compare(VINE_BLOCK_MAP[updateState.currentBlock.defaultState()]!!, Block.Comparator.ID) && !below.compare(updateState.currentBlock, Block.Comparator.ID))) {
+        if (PLANT_BLOCKS.contains(Block.staticRegistry(), updateState.currentBlock) && (!below.compare(VINE_BLOCK_MAP[updateState.currentBlock.defaultState()]!!, Block.Comparator.ID) && !below.compare(updateState.currentBlock, Block.Comparator.ID))) {
             return VINE_BLOCK_MAP[updateState.currentBlock.defaultState()]!!.withDefaultHandler()
-        } else if (VINE_BLOCKS.contains(updateState.currentBlock) && below.compare(updateState.currentBlock, Block.Comparator.ID)) {
+        } else if (VINE_BLOCKS.contains(Block.staticRegistry(), updateState.currentBlock) && below.compare(updateState.currentBlock, Block.Comparator.ID)) {
             return PLANT_BLOCK_MAP[updateState.currentBlock.defaultState()]!!.withDefaultHandler()
         }
 
@@ -52,7 +52,7 @@ class TopAttachedVinePlacementRule(block: Block) : BlockPlacementRule(block) {
         private val VINE_BLOCK_MAP = PLANT_BLOCK_MAP.map { it.value to it.key }.toMap()
         private val OTHER_MAP = (PLANT_BLOCK_MAP.map { it.key to it.value } + VINE_BLOCK_MAP.map { it.key to it.value }).toMap()
 
-        private val PLANT_BLOCKS = RegistryTag.direct(*PLANT_BLOCK_MAP.values.toTypedArray())
-        private val VINE_BLOCKS = RegistryTag.direct(*VINE_BLOCK_MAP.values.toTypedArray())
+        private val PLANT_BLOCKS = HolderSet.direct(*PLANT_BLOCK_MAP.values.toTypedArray())
+        private val VINE_BLOCKS = HolderSet.direct(*VINE_BLOCK_MAP.values.toTypedArray())
     }
 }
