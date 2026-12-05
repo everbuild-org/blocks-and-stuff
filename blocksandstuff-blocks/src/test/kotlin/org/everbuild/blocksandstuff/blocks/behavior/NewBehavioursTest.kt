@@ -354,10 +354,16 @@ class NewBehavioursTest {
 
         Assertions.assertEquals(org.everbuild.twaddle.stacked_behaviour.RuleResult.Consume, result)
         Assertions.assertTrue(instance.getBlock(position).air())
+        // <@AI_UNREVIEWED>
         val fell =
-            instance.getNearbyEntities(position, 10.0).any {
-                it is org.everbuild.blocksandstuff.blocks.util.FallingBlock && it.block.compare(Block.DRAGON_EGG)
+            instance.entities.filterIsInstance<org.everbuild.blocksandstuff.blocks.util.FallingBlock>().any { entity ->
+                val landing = entity.position
+                entity.block.compare(Block.DRAGON_EGG) &&
+                    landing.blockX() - position.blockX() in -7..7 &&
+                    landing.blockY() - position.blockY() in -3..3 &&
+                    landing.blockZ() - position.blockZ() in -7..7
             }
+        // </<@AI_UNREVIEWED>
         var found = fell
         for (dx in -7..7) {
             for (dy in -3..3) {
