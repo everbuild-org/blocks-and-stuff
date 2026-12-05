@@ -1,3 +1,4 @@
+minecraft:stripped_acacia_wood
 minecraft:crimson_hyphae
 minecraft:stripped_spruce_log
 minecraft:cherry_wood
@@ -45,7 +46,6 @@ minecraft:stripped_spruce_wood
 minecraft:warped_hyphae
 minecraft:stripped_mangrove_log
 minecraft:spruce_log
-minecraft:stripped_acacia_wood
 minecraft:muddy_mangrove_roots
 minecraft:bamboo_block
 minecraft:stripped_bamboo_block
@@ -61,6 +61,8 @@ minecraft:verdant_froglight
 minecraft:pearlescent_froglight
 minecraft:hay_block
 minecraft:creaking_heart
+minecraft:orange_concrete_slab
+minecraft:mossy_stone_brick_slab
 minecraft:deepslate_brick_slab
 minecraft:cherry_slab
 minecraft:sulfur_slab
@@ -160,8 +162,6 @@ minecraft:pale_oak_slab
 minecraft:smooth_quartz_slab
 minecraft:crimson_slab
 minecraft:spruce_slab
-minecraft:orange_concrete_slab
-minecraft:mossy_stone_brick_slab
 minecraft:furnace
 minecraft:blast_furnace
 minecraft:smoker
@@ -185,6 +185,7 @@ minecraft:medium_amethyst_bud
 minecraft:large_amethyst_bud
 minecraft:bamboo
 minecraft:bamboo_sapling
+minecraft:light_gray_banner
 minecraft:gray_wall_banner
 minecraft:light_blue_wall_banner
 minecraft:cyan_wall_banner
@@ -216,7 +217,6 @@ minecraft:pink_banner
 minecraft:red_banner
 minecraft:blue_wall_banner
 minecraft:orange_banner
-minecraft:light_gray_banner
 minecraft:barrel
 minecraft:piston
 minecraft:sticky_piston
@@ -258,6 +258,7 @@ minecraft:waxed_weathered_copper_grate
 minecraft:waxed_oxidized_copper_grate
 minecraft:dried_ghast
 minecraft:heavy_core
+minecraft:yellow_bed
 minecraft:lime_bed
 minecraft:pink_bed
 minecraft:brown_bed
@@ -273,7 +274,6 @@ minecraft:magenta_bed
 minecraft:light_gray_bed
 minecraft:orange_bed
 minecraft:red_bed
-minecraft:yellow_bed
 minecraft:straw_bed
 minecraft:pitcher_crop
 minecraft:potatoes
@@ -348,8 +348,8 @@ minecraft:potted_oak_sapling
 minecraft:potted_orange_tulip
 minecraft:potted_acacia_sapling
 minecraft:potted_pale_oak_sapling
-minecraft:potted_spruce_sapling
 minecraft:potted_crimson_fungus
+minecraft:potted_spruce_sapling
 minecraft:potted_dandelion
 minecraft:potted_dark_oak_sapling
 minecraft:potted_pink_tulip
@@ -357,6 +357,7 @@ minecraft:potted_warped_fungus
 minecraft:potted_mangrove_propagule
 minecraft:potted_oxeye_daisy
 minecraft:flower_pot
+minecraft:yellow_carpet
 minecraft:lime_carpet
 minecraft:red_carpet
 minecraft:orange_carpet
@@ -372,7 +373,6 @@ minecraft:purple_carpet
 minecraft:blue_carpet
 minecraft:pink_carpet
 minecraft:brown_carpet
-minecraft:yellow_carpet
 minecraft:moss_carpet
 minecraft:bamboo_button
 minecraft:birch_button
@@ -413,6 +413,7 @@ minecraft:cave_vines
 minecraft:cave_vines_plant
 minecraft:weeping_vines
 minecraft:weeping_vines_plant
+minecraft:cherry_trapdoor
 minecraft:iron_trapdoor
 minecraft:crimson_trapdoor
 minecraft:poplar_trapdoor
@@ -434,7 +435,6 @@ minecraft:oak_trapdoor
 minecraft:weathered_copper_trapdoor
 minecraft:spruce_trapdoor
 minecraft:waxed_weathered_copper_trapdoor
-minecraft:cherry_trapdoor
 minecraft:warped_fence
 minecraft:poplar_fence
 minecraft:cherry_fence
@@ -559,6 +559,7 @@ minecraft:mangrove_stairs
 minecraft:mossy_cobblestone_stairs
 minecraft:brown_wool_stairs
 minecraft:blue_wool_stairs
+minecraft:waxed_weathered_copper_bars
 minecraft:iron_bars
 minecraft:oxidized_copper_bars
 minecraft:waxed_exposed_copper_bars
@@ -567,7 +568,6 @@ minecraft:waxed_oxidized_copper_bars
 minecraft:weathered_copper_bars
 minecraft:exposed_copper_bars
 minecraft:copper_bars
-minecraft:waxed_weathered_copper_bars
 minecraft:green_stained_glass_pane
 minecraft:light_blue_stained_glass_pane
 minecraft:gray_stained_glass_pane
@@ -626,6 +626,7 @@ minecraft:andesite_wall
 minecraft:polished_blackstone_wall
 minecraft:red_sandstone_wall
 minecraft:deepslate_brick_wall
+minecraft:birch_door
 minecraft:crimson_door
 minecraft:jungle_door
 minecraft:acacia_door
@@ -647,7 +648,6 @@ minecraft:dark_oak_door
 minecraft:warped_door
 minecraft:spruce_door
 minecraft:waxed_weathered_copper_door
-minecraft:birch_door
 minecraft:weathered_copper_lantern
 minecraft:waxed_oxidized_copper_lantern
 minecraft:waxed_weathered_copper_lantern
@@ -675,6 +675,7 @@ minecraft:blue_glazed_terracotta
 minecraft:purple_glazed_terracotta
 minecraft:magenta_glazed_terracotta
 minecraft:pink_glazed_terracotta
+minecraft:iron_chain
 minecraft:oxidized_copper_chain
 minecraft:copper_chain
 minecraft:exposed_copper_chain
@@ -683,7 +684,6 @@ minecraft:weathered_copper_chain
 minecraft:waxed_copper_chain
 minecraft:waxed_exposed_copper_chain
 minecraft:waxed_weathered_copper_chain
-minecraft:iron_chain
 minecraft:peony
 minecraft:tall_grass
 minecraft:large_fern
