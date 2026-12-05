@@ -26,8 +26,7 @@ sealed interface IngredientOrIngredients {
 
         override fun asIngredient(): MinestomIngredient? {
             val ingredients = ingredient.asIngredients()
-                .flatMap { it.tag() }
-                .map { Material.fromKey(it.key())!! }
+                .flatMap { it.resolveMaterials() }
 
             if (ingredients.isEmpty()) return null
             return MinestomIngredient(ingredients)
@@ -47,8 +46,7 @@ sealed interface IngredientOrIngredients {
         override fun asIngredient(): MinestomIngredient? {
             val ingredients = ingredients
                 .flatMap { it.asIngredients() }
-                .flatMap { it.tag() }
-                .map { Material.fromKey(it.key())!! }
+                .flatMap { it.resolveMaterials() }
 
             if (ingredients.isEmpty()) return null
             return MinestomIngredient(ingredients)
@@ -67,4 +65,10 @@ sealed interface IngredientOrIngredients {
         fun air(itemController: ItemController) =
             Ingredient(RecipeIngredient.MaterialItem(Material.AIR.key(), itemController))
     }
+}
+
+private fun MinestomIngredient.resolveMaterials(): List<Material> {
+    val registry = Material.staticRegistry()
+    val holders = tag().resolve(registry) ?: return emptyList()
+    return holders.map { requireNotNull(it.resolve(registry)) }
 }
