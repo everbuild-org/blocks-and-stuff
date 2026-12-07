@@ -106,24 +106,123 @@ RedstoneRegistrations.enable()
 # Recipes API
 > Artifact: `org.everbuild.blocksandstuff:blocksandstuff-recipes`
 
-Recipes load from namespaces like [this](testserver/src/main/resources/data/everbuild). You can add your own namespace or copy ours to get started.
+## Upgrade an existing server
 
-Use the `RecipeRegistrations` to register recipes and crafting.
+1. Keep your recipe JSON and its `recipeNamespace(...)` registration. You don't need to move the files or set up Twaddle yourself.
+2. Remove `fuels.json` and any `fuelNamespace(...)` or `fuelNamespaces` configuration. [Migrate custom fuels](#migrate-custom-fuels) to item components.
+3. If you already manage recipes through Twaddle, [pass your own definitions](#recipes-you-load-yourself) instead of asking BAS to load the same files.
+
+## Choose where recipes come from
+
+BAS registers recipes at startup. Vanilla fuels work without a vanilla datapack, but BAS only registers the recipes you supply.
+
+| Your recipes are in… | Use |
+| --- | --- |
+| Your project's resources | [`recipeNamespace(...)`](#recipes-bundled-with-your-server) |
+| A folder or ZIP on disk | [`recipeSource(...)`](#recipes-in-a-folder-or-zip) |
+| A registry your application loads | [`recipeDefinitions(...)`](#recipes-you-load-yourself) |
+
+### Recipes bundled with your server
+
+Put JSON under `src/main/resources/data/<namespace>/recipe/` and register the namespace. Nested directories work too. See the [example recipes](testserver/src/main/resources/data/everbuild/recipe).
+
 ```kt
-// Kotlin:
 RecipeRegistrations {
-    fuelNamespaces += "everbuild"
-    recipeNamespaces += "everbuild"
+    recipeNamespace("everbuild")
 }
-
-// Java:
-RecipeRegistrations.builder()
-    .fuelNamespace("everbuild")
-    .recipeNamespace("everbuild")
-    .apply()
 ```
 
-Use the `addRegistration` and `removeRegistration` methods to modify, which features are loaded. Using the `itemController`, custom items can be loaded from recipes as well. The `stashController` is used to register a hypixel-like stash.
+```java
+RecipeRegistrations.builder()
+    .recipeNamespace("everbuild")
+    .apply();
+```
+
+### Recipes in a folder or ZIP
+
+Point `FolderSource` at the directory containing `data/`, such as `recipe-pack/data/everbuild/recipe/`. For a ZIP with the same layout, use `ZipSource(Path.of("recipes.zip"))`. Neither needs `pack.mcmeta`.
+
+```java
+import java.nio.file.Path;
+import org.everbuild.twaddle.data_driven.resource.FolderSource;
+
+RecipeRegistrations.builder()
+    .recipeSource(new FolderSource(Path.of("recipe-pack")))
+    .apply();
+```
+
+In Kotlin, call `recipeSource(FolderSource(Path.of("recipe-pack")))` inside `RecipeRegistrations { … }`.
+
+### Recipes you load yourself
+
+If your application already uses [Twaddle's data-driven loader](https://twaddle.asorda.net/modules/data-driven/), create and load your own `DataDriven<RecipeModel>`. BAS provides the path pattern and JSON loader:
+
+```java
+var recipes = new DataDriven<RecipeModel>();
+var sources = DataSources.create(builder -> builder.addRegistry(recipes, registry ->
+    registry.addFolder(RecipeLoader.getRecipePattern(), Path.of("recipe-pack"), RecipeLoader.dataLoader())
+));
+var result = sources.reloadBlocking();
+if (!result.getSuccessful()) {
+    throw new IllegalStateException("Could not load recipes: " + result.getDiagnostics());
+}
+
+RecipeRegistrations.builder()
+    .recipeDefinitions(() -> recipes.snapshot().getEntries())
+    .apply();
+```
+
+In Kotlin, use `recipeDefinitions { recipes.snapshot().entries }`. If your recipes refer to custom items, pass your `ItemController` to `RecipeLoader.dataLoader(controller)`.
+
+BAS reads the supplier once in `apply()`. Reloading the Twaddle registry after startup does not update Minestom's registered recipes. Restart the server to pick up recipe changes.
+
+### Combining recipe sources
+
+BAS reads classpath recipes first, then explicit sources in the order you add them, then caller-supplied definitions. The last definition for a namespaced key wins. If you call `recipeNamespace(...)`, those namespaces filter all three. Without it, BAS skips classpath discovery and accepts any namespace from explicit sources and caller-supplied definitions.
+
+BAS skips files it can't decode when it manages the loading. Set `-Dblocksandstuff.recipes.showErrors=true` to see which files were skipped.
+
+## Migrate custom fuels
+
+Vanilla fuel needs no replacement for `fuels.json`; BAS resolves the built-in burn times from the item's `minecraft:cooking_fuel` reference. For each old custom fuel entry, put its `burn_time` value on the item stack when you create it:
+
+```kt
+import net.minestom.server.component.DataComponents
+import net.minestom.server.item.ItemStack
+import net.minestom.server.item.Material
+import net.minestom.server.item.component.CookingFuel
+
+val customFuel = ItemStack.of(Material.PAPER)
+    .with(DataComponents.COOKING_FUEL, CookingFuel(400, 1f))
+```
+
+If custom fuel stacks already exist in saved inventories, add the same component when you migrate those items, preserving their amount and other data.
+
+### Override named fuel burn times
+
+If you load integer providers with [Twaddle's datapack primitives](https://twaddle.asorda.net/modules/datapack-primitives/), initialize your provider registry yourself and pass a lookup at startup. For a `DataDriven<NumberProviderDeclaration<Int>>` named `cookingProviders`:
+
+```kt
+import org.everbuild.blocksandstuff.recipes.api.BurnTimeResolver
+
+RecipeRegistrations {
+    recipeNamespace("everbuild")
+    burnTimeResolver(BurnTimeResolver.fromProviders(cookingProviders::get))
+}
+```
+
+```java
+RecipeRegistrations.builder()
+    .recipeNamespace("everbuild")
+    .burnTimeResolver(BurnTimeResolver.fromProviders(cookingProviders::get))
+    .apply();
+```
+
+The furnace calls your lookup on each refuel, so `DataDriven::get` sees provider reloads. A provider such as `minecraft:cooking/time_coal` returns the final duration in ticks for that furnace. A missing provider falls back to the built-in map; zero disables that fuel. Literal durations bypass the lookup. Pass a context factory to `fromProviders` if your providers need more than the instance's environment attributes.
+
+## Other registration options
+
+Use `addRegistration(...)` or `removeRegistration(...)` to choose which handlers BAS installs. Set `itemController(...)` for custom items in BAS-managed recipes and `stashController(...)` to customize where returned items go.
 
 # Versioning
 

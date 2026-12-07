@@ -23,9 +23,7 @@ import org.everbuild.blocksandstuff.common.blockinventory.BlockInventoryArchetyp
 import org.everbuild.blocksandstuff.common.blockinventory.PhysicalInventory
 import org.everbuild.blocksandstuff.common.blockinventory.SingleBlockInventoryBackend
 import org.everbuild.blocksandstuff.common.item.DroppedItemFactory
-import org.everbuild.blocksandstuff.recipes.loader.FuelLoader
 import org.everbuild.blocksandstuff.recipes.util.excludeResultSlotsFromDrag
-import org.everbuild.blocksandstuff.recipes.util.transferInto
 
 abstract class FurnaceArchetype(
     override val title: Component,
@@ -92,7 +90,7 @@ abstract class FurnaceArchetype(
                 }
 
                 val cursor = it.player.inventory.cursorItem
-                if (slot == SLOT_FUEL && !(cursor.isAir || FuelLoader.isFuel(cursor))) {
+                if (slot == SLOT_FUEL && !(cursor.isAir || cursor.has(DataComponents.COOKING_FUEL))) {
                     it.isCancelled = true
                     return@addListener
                 }
@@ -147,17 +145,7 @@ abstract class FurnaceArchetype(
                 return true
             }
 
-            val playerSlot = slot - size
-            val clicked = playerInventory.getItemStack(playerSlot)
-            if (clicked.has(DataComponents.COOKING_FUEL) || !FuelLoader.isFuel(clicked)) {
-                return super.shiftClick(player, slot, button)
-            }
-
-            val leftover = transferInto(clicked, this, listOf(SLOT_FUEL))
-            playerInventory.setItemStack(playerSlot, leftover)
-            playerInventory.update()
-            update(player)
-            return leftover.amount() < clicked.amount()
+            return super.shiftClick(player, slot, button)
         }
 
         fun onTick(ignored: InstanceTickEvent) {

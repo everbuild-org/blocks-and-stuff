@@ -61,7 +61,6 @@ class TestServer(
         BlockRuleset.applyRulesAsDefault(VanillaBlockBehaviour.RULESET)
 
         RecipeRegistrations {
-            fuelNamespaces += "everbuild"
             recipeNamespaces += "everbuild"
         }
 

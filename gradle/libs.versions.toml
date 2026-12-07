@@ -32,6 +32,8 @@ commons-codec = { module = "commons-codec:commons-codec", version.ref = "commons
 twaddle-common-blocks = { module = "org.everbuild.twaddle:twaddle-common-block", version.ref = "twaddle"}
 twaddle-stacked-behaviour-block = { module = "org.everbuild.twaddle:twaddle-stacked-behaviour-block", version.ref = "twaddle"}
 twaddle-random-ticking = { module = "org.everbuild.twaddle:twaddle-random-ticking", version.ref = "twaddle"}
+twaddle-data-driven = { module = "org.everbuild.twaddle:twaddle-data-driven", version.ref = "twaddle" }
+twaddle-datapack-primitives = { module = "org.everbuild.twaddle:twaddle-datapack-primitives", version.ref = "twaddle" }
 
 junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }

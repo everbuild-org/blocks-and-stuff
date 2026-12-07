@@ -9,10 +9,12 @@ import net.minestom.server.tag.Tag
 import org.everbuild.blocksandstuff.common.blockinventory.BlockInventoryHandler
 import org.everbuild.blocksandstuff.common.blockinventory.BlockInventoryHolder
 import org.everbuild.blocksandstuff.common.blockinventory.PhysicalInventory
+import org.everbuild.blocksandstuff.recipes.api.BurnTimeResolver
 
-abstract class AbstractSmeltingHandler(
+abstract class AbstractSmeltingHandler @JvmOverloads constructor(
     private val recipeType: Class<out SmeltingRecipe>,
     private val archetype: FurnaceArchetype,
+    private val burnTimeResolver: BurnTimeResolver? = null,
 ) : BlockHandler,
     BlockInventoryHolder {
     private var backend: PhysicalInventory? = null
@@ -145,7 +147,8 @@ abstract class AbstractSmeltingHandler(
         blockPosition: Point,
     ): Int {
         val inventory = getInventory(instance, blockPosition)
-        return useFuel(inventory)
+        val resolver = burnTimeResolver ?: return useFuel(inventory)
+        return useFuel(inventory) { resolver.resolve(it, instance, blockPosition) }
     }
 
     companion object {

@@ -11,6 +11,8 @@ repositories {
 
 dependencies {
     api(project(":blocksandstuff-common"))
+    api(libs.twaddle.data.driven)
+    api(libs.twaddle.datapack.primitives)
 
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
