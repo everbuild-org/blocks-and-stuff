@@ -3,6 +3,7 @@ package org.everbuild.blocksandstuff.recipes.smelting
 import net.minestom.server.item.ItemStack
 import net.minestom.server.item.Material
 import net.minestom.server.recipe.RecipeBookCategory
+import net.minestom.server.recipe.RecipeProperty
 import org.everbuild.blocksandstuff.recipes.ingredient
 import org.everbuild.blocksandstuff.recipes.initRecipeServer
 import org.everbuild.blocksandstuff.recipes.smelting.blast_furnace.BlastFurnaceRecipe
@@ -63,5 +64,7 @@ class SmeltingRecipeTest {
         assertTrue(blasting.matches(ItemStack.of(Material.RAW_IRON)))
         assertTrue(smoking.matches(ItemStack.of(Material.BEEF)))
         assertFalse(smoking.matches(ItemStack.of(Material.RAW_IRON)))
+        assertEquals(listOf(Material.RAW_IRON), blasting.itemProperties()[RecipeProperty.BLAST_FURNACE_INPUT])
+        assertEquals(listOf(Material.BEEF), smoking.itemProperties()[RecipeProperty.SMOKER_INPUT])
     }
 }

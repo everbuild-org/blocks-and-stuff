@@ -131,7 +131,7 @@ fun BlockRulesetEditor.addComposters() {
 }
 
 private fun layersFor(compostable: Compostable): CompostLayers =
-    when (val layers = compostable.layers()) {
+    when (val layers = compostable.layers()!!) {
         is ResolvableInt.Constant -> CompostLayers(layers.value().coerceAtLeast(0), 1.0)
         is ResolvableInt.Reference -> CompostLayers(1, layerChances[layers.key()] ?: 1.0)
     }

@@ -1,7 +1,6 @@
 #!/usr/bin/env kotlin
 
-@file:Repository("https://central.sonatype.com/repository/maven-snapshots")
-@file:DependsOn("net.minestom:minestom:26_3-SNAPSHOT")
+@file:DependsOn("net.minestom:minestom:2026.12.07b-26.3")
 
 import java.io.File
 import java.lang.ProcessBuilder

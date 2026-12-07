@@ -32,7 +32,7 @@ class FurnaceRecipe(
     override fun matches(itemStack: ItemStack): Boolean = input.matches(itemStack)
 
     override fun itemProperties(): MutableMap<RecipeProperty, MutableList<Material>> {
-        return mutableMapOf()
+        return mutableMapOf(RecipeProperty.FURNACE_INPUT to input.asMaterials().toMutableList())
     }
 
     override fun recipeBookGroup(): String? {
