@@ -14,33 +14,29 @@ import org.everbuild.blocksandstuff.recipes.serializer.stack.ItemStackResultSeri
 
 object SerializationFactory {
 
-    private var controller: ItemController = ItemControllerImpl
-
     fun json(itemController: ItemController = ItemControllerImpl): Json {
-        this.controller = itemController
-
         return Json {
             ignoreUnknownKeys = true
             serializersModule = SerializersModule {
                 contextual(
                     ItemStackRecipeResult::class,
-                    ItemStackResultSerializer(controller)
+                    ItemStackResultSerializer(itemController)
                 )
                 contextual(
                     RecipeIngredient.MaterialItem::class,
-                    IngredientMaterialSerializer(controller)
+                    IngredientMaterialSerializer(itemController)
                 )
                 contextual(
                     RecipeIngredient.Tag::class,
-                    IngredientTagSerializer(controller)
+                    IngredientTagSerializer(itemController)
                 )
                 contextual(
                     RecipeIngredient.Stack::class,
-                    IngredientItemStackSerializer(controller)
+                    IngredientItemStackSerializer(itemController)
                 )
                 contextual(
                     RecipeIngredient::class,
-                    RecipeIngredientSerializer(controller)
+                    RecipeIngredientSerializer(itemController)
                 )
             }
         }

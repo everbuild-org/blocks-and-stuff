@@ -2,6 +2,7 @@ package org.everbuild.blocksandstuff.recipes.smelting
 
 import net.kyori.adventure.text.Component
 import net.minestom.server.MinecraftServer
+import net.minestom.server.component.DataComponents
 import net.minestom.server.coordinate.Point
 import net.minestom.server.entity.Player
 import net.minestom.server.event.Event
@@ -22,9 +23,7 @@ import org.everbuild.blocksandstuff.common.blockinventory.BlockInventoryArchetyp
 import org.everbuild.blocksandstuff.common.blockinventory.PhysicalInventory
 import org.everbuild.blocksandstuff.common.blockinventory.SingleBlockInventoryBackend
 import org.everbuild.blocksandstuff.common.item.DroppedItemFactory
-import org.everbuild.blocksandstuff.recipes.loader.FuelLoader
 import org.everbuild.blocksandstuff.recipes.util.excludeResultSlotsFromDrag
-import org.everbuild.blocksandstuff.recipes.util.shiftClickToRoutedSlots
 
 abstract class FurnaceArchetype(
     override val title: Component,
@@ -78,7 +77,6 @@ abstract class FurnaceArchetype(
             eventNode().addListener(InventoryPreClickEvent::class.java) {
                 it.excludeResultSlotsFromDrag(SLOT_OUTPUT)
 
-                // Shift clicks are handled by the shiftClick override below.
                 if (it.click is Click.LeftShift || it.click is Click.RightShift) {
                     return@addListener
                 }
@@ -92,7 +90,7 @@ abstract class FurnaceArchetype(
                 }
 
                 val cursor = it.player.inventory.cursorItem
-                if (slot == SLOT_FUEL && !(cursor.isAir || FuelLoader.isFuel(cursor))) {
+                if (slot == SLOT_FUEL && !(cursor.isAir || cursor.has(DataComponents.COOKING_FUEL))) {
                     it.isCancelled = true
                     return@addListener
                 }
@@ -133,23 +131,21 @@ abstract class FurnaceArchetype(
             slot: Int,
             button: Int,
         ): Boolean {
-            if (slot == SLOT_OUTPUT) {
-                val output = getItemStack(SLOT_OUTPUT)
-                if (output.isAir) return false
+            val playerInventory = player.inventory
+            if (slot < size) {
+                val clicked = getItemStack(slot)
+                if (clicked.isAir) return false
 
-                setItemStack(SLOT_OUTPUT, ItemStack.AIR)
-                val leftover = player.inventory.addItemStack(output, TransactionOption.ALL)
+                setItemStack(slot, ItemStack.AIR)
+                val leftover = playerInventory.addItemStack(clicked, TransactionOption.ALL)
                 if (!leftover.isAir) DroppedItemFactory.maybeDropFromPlayer(player, leftover)
 
-                player.inventory.update()
+                playerInventory.update()
                 update(player)
                 return true
             }
 
-            return shiftClickToRoutedSlots(player, slot, SLOT_OUTPUT) { material ->
-                val stack = ItemStack.of(material)
-                if (FuelLoader.isFuel(stack)) SLOT_FUEL else SLOT_INPUT
-            }
+            return super.shiftClick(player, slot, button)
         }
 
         fun onTick(ignored: InstanceTickEvent) {

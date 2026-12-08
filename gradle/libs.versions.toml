@@ -1,6 +1,6 @@
 [versions]
 kotlin-version = "2.5.0"
-minestom = "26_3-SNAPSHOT"
+minestom = "2026.12.07b-26.3"
 tinylog = "2.8.1"
 slf4j = "2.0.20"
 junit = "6.1.3"
@@ -13,7 +13,7 @@ kotlinx-serialization = "1.13.0"
 jib = "3.5.5"
 commons-compress = "1.28.0"
 commons-codec = "1.23.0"
-twaddle = "0.2.0"
+twaddle = "0.2.1"
 
 [libraries]
 minestom = { group = "net.minestom", name = "minestom", version.ref = "minestom" }
@@ -32,6 +32,8 @@ commons-codec = { module = "commons-codec:commons-codec", version.ref = "commons
 twaddle-common-blocks = { module = "org.everbuild.twaddle:twaddle-common-block", version.ref = "twaddle"}
 twaddle-stacked-behaviour-block = { module = "org.everbuild.twaddle:twaddle-stacked-behaviour-block", version.ref = "twaddle"}
 twaddle-random-ticking = { module = "org.everbuild.twaddle:twaddle-random-ticking", version.ref = "twaddle"}
+twaddle-data-driven = { module = "org.everbuild.twaddle:twaddle-data-driven", version.ref = "twaddle" }
+twaddle-datapack-primitives = { module = "org.everbuild.twaddle:twaddle-datapack-primitives", version.ref = "twaddle" }
 
 junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }

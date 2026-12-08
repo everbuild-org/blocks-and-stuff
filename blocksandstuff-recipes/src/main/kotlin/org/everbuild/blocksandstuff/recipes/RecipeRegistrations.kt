@@ -1,43 +1,63 @@
 package org.everbuild.blocksandstuff.recipes
 
+import net.kyori.adventure.key.Key
 import net.minestom.server.MinecraftServer
 import net.minestom.server.event.player.PlayerSpawnEvent
 import net.minestom.server.instance.block.BlockManager
 import net.minestom.server.network.packet.client.play.ClientClickWindowButtonPacket
+import org.everbuild.blocksandstuff.recipes.api.BurnTimeResolver
 import org.everbuild.blocksandstuff.recipes.api.ItemController
 import org.everbuild.blocksandstuff.recipes.api.StashController
 import org.everbuild.blocksandstuff.recipes.cartography.CartographyTableHandler
 import org.everbuild.blocksandstuff.recipes.grid.CraftingTableHandler
 import org.everbuild.blocksandstuff.recipes.grid.PlayerInventoryCraftingGridService
 import org.everbuild.blocksandstuff.recipes.loom.LoomHandler
-import org.everbuild.blocksandstuff.recipes.loader.FuelLoader
 import org.everbuild.blocksandstuff.recipes.loader.RecipeLoader
+import org.everbuild.blocksandstuff.recipes.loader.RecipeModel
 import org.everbuild.blocksandstuff.recipes.smelting.blast_furnace.BlastFurnaceHandler
 import org.everbuild.blocksandstuff.recipes.smelting.furnace.FurnaceHandler
 import org.everbuild.blocksandstuff.recipes.smelting.smoker.SmokerHandler
 import org.everbuild.blocksandstuff.recipes.smithing.SmithingTableHandler
 import org.everbuild.blocksandstuff.recipes.stonecutting.StonecutterHandler
 import org.everbuild.blocksandstuff.recipes.util.InventoryButtonClickListener
+import org.everbuild.twaddle.data_driven.resource.DataSource
 import org.slf4j.LoggerFactory
+import java.util.function.Supplier
 
 class RecipeRegistrations {
     private val logger = LoggerFactory.getLogger(RecipeRegistrations::class.java)
 
     val recipeNamespaces = mutableListOf<String>()
-    val fuelNamespaces = mutableListOf<String>()
+    private val recipeSources = mutableListOf<DataSource>()
+    private var recipeDefinitions: Supplier<out Map<Key, RecipeModel>>? = null
 
     val registrations = FeatureRegistration.entries.toMutableList()
 
     var itemController: ItemController? = null
     var stashController: StashController? = null
+    private var burnTimeResolver: BurnTimeResolver? = null
 
-    fun fuelNamespace(namespace: String): RecipeRegistrations {
-        fuelNamespaces.add(namespace)
+    /**
+     * Adds a Twaddle source for JSON files under `data/<namespace>/recipe/`.
+     * Later sources override earlier recipes with the same key.
+     * When recipe namespaces are configured, they also filter these sources.
+     */
+    fun recipeSource(source: DataSource): RecipeRegistrations {
+        recipeSources.add(source)
         return this
     }
 
     fun recipeNamespace(namespace: String): RecipeRegistrations {
         recipeNamespaces.add(namespace)
+        return this
+    }
+
+    /**
+     * Reads caller-managed recipe definitions once during [apply]. Supplied definitions override
+     * file-backed recipes with the same key and respect the configured namespace filter.
+     */
+    fun recipeDefinitions(definitions: Supplier<out Map<Key, RecipeModel>>): RecipeRegistrations {
+        recipeDefinitions = definitions
         return this
     }
 
@@ -66,24 +86,43 @@ class RecipeRegistrations {
         return this
     }
 
+    /** Supplies an optional override for named fuel burn times in BAS's smelting handlers. */
+    fun burnTimeResolver(resolver: BurnTimeResolver): RecipeRegistrations {
+        burnTimeResolver = resolver
+        return this
+    }
+
     fun apply() {
         itemController?.let { RecipeFactory.itemController = it }
         stashController?.let { RecipeFactory.stashController = it }
 
-        recipeNamespaces.forEach(RecipeLoader::loadAllRecipes)
-        fuelNamespaces.forEach(FuelLoader::loadAllFuels)
+        RecipeLoader.loadAllRecipes(recipeNamespaces.toSet(), recipeSources, recipeDefinitions?.get().orEmpty())
 
-        registrations.forEach { it.applicator(MinecraftServer.getBlockManager()) }
+        val blocks = MinecraftServer.getBlockManager()
+        val resolver = burnTimeResolver
+        registrations.forEach {
+            if (it == FeatureRegistration.SMELTING && resolver != null) {
+                registerSmelting(blocks, resolver)
+            } else {
+                it.applicator(blocks)
+            }
+        }
 
         MinecraftServer.getPacketListenerManager().setPlayListener(
             ClientClickWindowButtonPacket::class.java,
             InventoryButtonClickListener::inventoryButtonClickListener
         )
 
-        logger.info("Registered ${registrations.size} recipe features, ${recipeNamespaces.size} recipe namespaces, and ${fuelNamespaces.size} fuel namespaces.")
+        logger.info("Registered ${registrations.size} recipe features, ${recipeNamespaces.size} recipe namespaces, and ${recipeSources.size} additional recipe sources.")
     }
 
     companion object {
+        private fun registerSmelting(blocks: BlockManager, resolver: BurnTimeResolver?) {
+            blocks.registerHandler("minecraft:furnace") { FurnaceHandler(resolver) }
+            blocks.registerHandler("minecraft:blast_furnace") { BlastFurnaceHandler(resolver) }
+            blocks.registerHandler("minecraft:smoker") { SmokerHandler(resolver) }
+        }
+
         @JvmStatic
         fun builder() = RecipeRegistrations()
 
@@ -106,11 +145,7 @@ class RecipeRegistrations {
             SMITHING({ blocks ->
                 blocks.registerHandler("minecraft:smithing_table", ::SmithingTableHandler)
             }),
-            SMELTING({ blocks ->
-                blocks.registerHandler("minecraft:furnace", ::FurnaceHandler)
-                blocks.registerHandler("minecraft:blast_furnace", ::BlastFurnaceHandler)
-                blocks.registerHandler("minecraft:smoker", ::SmokerHandler)
-            }),
+            SMELTING({ blocks -> registerSmelting(blocks, null) }),
             STONECUTTING({ blocks ->
                 blocks.registerHandler("minecraft:stonecutter", ::StonecutterHandler)
             }),

@@ -1,6 +1,8 @@
 package org.everbuild.blocksandstuff.recipes.smelting
 
 import net.kyori.adventure.text.Component
+import net.minestom.server.MinecraftServer
+import net.minestom.server.component.DataComponents
 import net.minestom.server.entity.Player
 import net.minestom.server.event.EventDispatcher
 import net.minestom.server.event.inventory.InventoryPreClickEvent
@@ -9,12 +11,16 @@ import net.minestom.server.inventory.PlayerInventory
 import net.minestom.server.inventory.click.Click
 import net.minestom.server.item.ItemStack
 import net.minestom.server.item.Material
+import net.minestom.server.item.component.CookingFuel
+import net.minestom.server.recipe.RecipeBookCategory
 import net.minestom.server.tag.Tag
 import org.everbuild.blocksandstuff.common.blockinventory.BlockInventory
 import org.everbuild.blocksandstuff.common.blockinventory.BlockInventoryArchetype
 import org.everbuild.blocksandstuff.common.blockinventory.PhysicalInventory
 import org.everbuild.blocksandstuff.common.blockinventory.TagReader
+import org.everbuild.blocksandstuff.recipes.ingredient
 import org.everbuild.blocksandstuff.recipes.initRecipeServer
+import org.everbuild.blocksandstuff.recipes.smelting.furnace.FurnaceRecipe
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -136,16 +142,76 @@ class FurnaceInventoryTest {
     }
 
     @Test
-    fun `shift click routes smeltable items into the input slot`() {
+    fun `shift click routes registered input into the input slot even if it is fuel`() {
         val inventory = furnace()
-        val (player, playerInventory) = player(0 to ItemStack.of(Material.RAW_IRON, 3))
+        val (player, playerInventory) = player(0 to ItemStack.of(Material.OAK_LOG, 3))
+        val recipe = FurnaceRecipe(
+            ingredient(Material.OAK_LOG),
+            ItemStack.of(Material.CHARCOAL),
+            0.15f,
+            null,
+            RecipeBookCategory.FURNACE_MISC,
+            200,
+        )
+        val recipeManager = MinecraftServer.getRecipeManager()
+        recipeManager.addRecipe(recipe)
+        try {
+            assertTrue(inventory.shiftClick(player, inventory.size, 0))
+            assertEquals(ItemStack.of(Material.OAK_LOG, 3), inventory.getItemStack(FurnaceArchetype.SLOT_INPUT))
+            assertTrue(inventory.getItemStack(FurnaceArchetype.SLOT_FUEL).isAir)
+            assertTrue(playerInventory.getItemStack(0).isAir)
+        } finally {
+            recipeManager.removeRecipe(recipe)
+        }
+    }
 
-        val handled = inventory.shiftClick(player, inventory.size + 0, 0)
+    @Test
+    fun `shift click moves unrelated items between the hotbar and main inventory`() {
+        val inventory = furnace()
+        val stack = ItemStack.of(Material.DIRT, 3)
+        val (player, playerInventory) = player(0 to stack)
 
-        assertTrue(handled)
-        assertEquals(Material.RAW_IRON, inventory.getItemStack(FurnaceArchetype.SLOT_INPUT).material())
-        assertEquals(3, inventory.getItemStack(FurnaceArchetype.SLOT_INPUT).amount())
+        assertTrue(inventory.shiftClick(player, inventory.size, 0))
+
+        assertTrue(inventory.getItemStack(FurnaceArchetype.SLOT_INPUT).isAir)
+        assertTrue(inventory.getItemStack(FurnaceArchetype.SLOT_FUEL).isAir)
         assertTrue(playerInventory.getItemStack(0).isAir)
+        assertEquals(stack, playerInventory.getItemStack(9))
+    }
+
+    @Test
+    fun `shift click routes custom cooking fuel into the fuel slot`() {
+        val inventory = furnace()
+        val stack = ItemStack.of(Material.PAPER, 3).with(DataComponents.COOKING_FUEL, CookingFuel(100, 1f))
+        val (player, playerInventory) = player(0 to stack)
+
+        assertTrue(inventory.shiftClick(player, inventory.size, 0))
+        assertEquals(stack, inventory.getItemStack(FurnaceArchetype.SLOT_FUEL))
+        assertTrue(playerInventory.getItemStack(0).isAir)
+    }
+
+    @Test
+    fun `vanilla fuel burns without loading a fuel file`() {
+        val inventory = FakeBackend(TestArchetype)
+        inventory.items[FurnaceArchetype.SLOT_FUEL] = ItemStack.of(Material.COAL, 2)
+
+        assertEquals(1600, useFuel(inventory))
+        assertEquals(ItemStack.of(Material.COAL), inventory[FurnaceArchetype.SLOT_FUEL])
+        assertEquals(800, burnTime(ItemStack.of(Material.COAL), InventoryType.BLAST_FURNACE))
+        assertEquals(800, burnTime(ItemStack.of(Material.COAL), InventoryType.SMOKER))
+    }
+
+    @Test
+    fun `only viable cooking fuel is consumed`() {
+        val inventory = FakeBackend(TestArchetype)
+        val paper = ItemStack.of(Material.PAPER)
+        inventory.items[FurnaceArchetype.SLOT_FUEL] = paper
+        assertEquals(0, useFuel(inventory))
+        assertEquals(paper, inventory[FurnaceArchetype.SLOT_FUEL])
+
+        inventory.items[FurnaceArchetype.SLOT_FUEL] = paper.with(DataComponents.COOKING_FUEL, CookingFuel(100, 1f))
+        assertEquals(100, useFuel(inventory))
+        assertTrue(inventory[FurnaceArchetype.SLOT_FUEL].isAir)
     }
 
     @Test
