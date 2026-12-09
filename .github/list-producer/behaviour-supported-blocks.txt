@@ -59,10 +59,12 @@ minecraft:brain_coral_block
 minecraft:brain_coral_fan
 minecraft:brain_coral_wall_fan
 minecraft:brewing_stand
+minecraft:brittle_ice
 minecraft:brown_bed
 minecraft:brown_candle
 minecraft:brown_candle_cake
 minecraft:brown_concrete_powder
+minecraft:brown_mushroom
 minecraft:bubble_coral
 minecraft:bubble_coral_block
 minecraft:bubble_coral_fan
@@ -193,6 +195,7 @@ minecraft:horn_coral_block
 minecraft:horn_coral_fan
 minecraft:horn_coral_wall_fan
 minecraft:ice
+minecraft:icicle
 minecraft:jukebox
 minecraft:jungle_button
 minecraft:jungle_door
@@ -369,6 +372,7 @@ minecraft:red_bed
 minecraft:red_candle
 minecraft:red_candle_cake
 minecraft:red_concrete_powder
+minecraft:red_mushroom
 minecraft:red_poplar_leaves
 minecraft:red_shrub
 minecraft:redstone_wire

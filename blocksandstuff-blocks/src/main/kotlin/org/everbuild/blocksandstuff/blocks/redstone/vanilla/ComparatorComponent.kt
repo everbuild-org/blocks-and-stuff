@@ -6,6 +6,7 @@ import net.minestom.server.instance.Instance
 import net.minestom.server.instance.block.Block
 import net.minestom.server.instance.block.BlockFace
 import org.everbuild.blocksandstuff.blocks.util.containerSignal
+import org.everbuild.blocksandstuff.blocks.behavior.jukeboxComparatorOutput
 import org.everbuild.blocksandstuff.redstone.ComponentEvaluation
 import org.everbuild.blocksandstuff.redstone.Emit
 import org.everbuild.blocksandstuff.redstone.REDSTONE_MAX_POWER
@@ -60,15 +61,16 @@ class ComparatorComponent : RedstoneComponent {
         facing: BlockFace,
     ): Int {
         val rearPosition = ctx.position.relative(facing)
+        val rearBlock = ctx.block(rearPosition)
         var rear =
-            maxOf(
+            if (rearBlock.compare(Block.JUKEBOX)) jukeboxComparatorOutput(rearBlock) else maxOf(
                 inputFrom(ctx, facing, facing.oppositeFace),
                 containerSignal(ctx.instance, rearPosition),
-                analogSignal(ctx.block(rearPosition)),
+                analogSignal(rearBlock),
                 itemFrameSignal(ctx.instance, rearPosition),
             )
 
-        if (rear < 15 && ctx.block(rearPosition).redstoneConductor()) {
+        if (rear < 15 && rearBlock.redstoneConductor()) {
             val through = rearPosition.relative(facing)
             rear =
                 maxOf(
@@ -89,6 +91,7 @@ class ComparatorComponent : RedstoneComponent {
 
     private fun analogSignal(block: Block): Int =
         when {
+            block.compare(Block.JUKEBOX) -> jukeboxComparatorOutput(block)
             block.compare(Block.SCULK_SENSOR) || block.compare(Block.CALIBRATED_SCULK_SENSOR) -> {
                 block.getTag(SculkSensorComponent.LAST_FREQUENCY_TAG)?.coerceIn(0, 15) ?: 0
             }

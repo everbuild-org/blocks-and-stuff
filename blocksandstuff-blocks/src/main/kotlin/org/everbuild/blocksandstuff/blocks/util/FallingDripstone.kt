@@ -10,9 +10,16 @@ import net.minestom.server.instance.block.Block
 import net.minestom.server.item.ItemStack
 import net.minestom.server.sound.SoundEvent
 import org.everbuild.blocksandstuff.common.item.DroppedItemFactory
+import net.minestom.server.coordinate.Point
+import net.minestom.server.entity.LivingEntity
+import net.minestom.server.registry.RegistryKey
+import kotlin.math.ceil
 
 class FallingDripstone private constructor(
     private val block: Block,
+    private val landingSound: SoundEvent = SoundEvent.BLOCK_POINTED_DRIPSTONE_LAND,
+    private val damagePerBlock: Int = 0,
+    private val startY: Double = 0.0,
 ) : Entity(EntityType.FALLING_BLOCK) {
     init {
         editEntityMeta(FallingBlockMeta::class.java) {
@@ -22,6 +29,10 @@ class FallingDripstone private constructor(
 
     override fun tick(time: Long) {
         super.tick(time)
+        if (block.compare(Block.ICICLE) && aliveTicks > 600) {
+            remove()
+            return
+        }
         if (!isOnGround) return
 
         val instance = instance ?: return
@@ -31,13 +42,29 @@ class FallingDripstone private constructor(
         }
         instance.playSoundExcept(
             null,
-            Sound.sound(SoundEvent.BLOCK_POINTED_DRIPSTONE_LAND, Sound.Source.BLOCK, 1.0f, 1.0f),
+            Sound.sound(landingSound, Sound.Source.BLOCK, 1.0f, 1.0f),
             position,
         )
+        if (damagePerBlock > 0) {
+            val distance = ceil(startY - position.y() - 1).coerceAtLeast(0.0)
+            val damage = (distance * damagePerBlock).coerceAtMost(40.0).toFloat()
+            if (damage > 0) {
+                for (target in instance.getNearbyEntities(position, 2.0).filterIsInstance<LivingEntity>()) {
+                    if (boundingBox.intersectBox(target.position.sub(position), target.boundingBox)) {
+                        target.damage(RegistryKey.of("minecraft:falling_stalactite"), damage)
+                    }
+                }
+            }
+        }
         remove()
     }
 
     companion object {
+        internal fun spawnIcicle(block: Block, instance: Instance, pos: Point, damagePerBlock: Int) =
+            FallingDripstone(block, SoundEvent.BLOCK_ICICLE_LAND, damagePerBlock, pos.y()).also {
+                it.setInstance(instance, pos.asPos().add(0.5, 0.0, 0.5))
+            }
+
         fun spawn(
             block: Block,
             instance: Instance,

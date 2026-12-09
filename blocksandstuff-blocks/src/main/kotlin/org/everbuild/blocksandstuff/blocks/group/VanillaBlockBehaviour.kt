@@ -60,6 +60,8 @@ object VanillaBlockBehaviour : VanillaRuleset<BehaviourGroup, (Block) -> BlockHa
             addCaveVines()
             addSpreading()
             addSnowAndIce()
+            addIcicles()
+            addSmallMushrooms()
             addFire()
             addDragonEgg()
             addEnderEye()
