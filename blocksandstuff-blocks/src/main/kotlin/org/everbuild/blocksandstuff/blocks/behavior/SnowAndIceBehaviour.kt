@@ -5,6 +5,7 @@ import net.minestom.server.instance.block.Block
 import net.minestom.server.item.enchant.Enchantment
 import net.minestom.server.registry.RegistryKey
 import org.everbuild.blocksandstuff.common.item.DroppedItemFactory
+import org.everbuild.blocksandstuff.redstone.VibrationBus
 import org.everbuild.twaddle.stacked_behaviour.Rule
 import org.everbuild.twaddle.stacked_behaviour.RuleResult
 import org.everbuild.twaddle.stacked_behaviour_block.ruleset.BlockRulesetEditor
@@ -33,6 +34,7 @@ val FROSTED_ICE_MELT_RULE: Rule<RandomTickActivityContext> =
         ctx.replaceBlock(
             if (age >= 3) Block.WATER else ctx.block.withProperty("age", (age + 1).toString()),
         )
+        if (age < 3) VibrationBus.emit(ctx.instance, ctx.blockPosition, 11)
         RuleResult.Next
     }
 
@@ -111,4 +113,14 @@ fun BlockRulesetEditor.addSnowAndIce() {
     }
     blocks(Block.FROSTED_ICE) { randomTick.append { install(FROSTED_ICE_MELT_RULE) } }
     blocks(Block.SNOW) { randomTick.append { install(SNOW_MELT_RULE) } }
+    blocks(Block.BRITTLE_ICE) {
+        destroy.append { install(BRITTLE_ICE_DESTROY_RULE) }
+    }
+}
+
+private val BRITTLE_ICE_DESTROY_RULE = Rule<DestroyActivityContext>("blocksandstuff:brittle_ice_destroy") { ctx ->
+    if (!ctx.newBlock.compare(Block.BRITTLE_ICE) && hasSilkTouch(ctx)) {
+        DroppedItemFactory.maybeDrop(ctx.instance, ctx.blockPosition, ctx.block)
+    }
+    RuleResult.Next
 }

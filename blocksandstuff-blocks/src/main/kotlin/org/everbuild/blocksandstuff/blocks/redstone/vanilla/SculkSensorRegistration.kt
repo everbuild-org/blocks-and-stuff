@@ -23,6 +23,7 @@ import net.minestom.server.event.player.PlayerBlockPlaceEvent
 import net.minestom.server.event.player.PlayerDisconnectEvent
 import net.minestom.server.event.player.PlayerMoveEvent
 import org.everbuild.blocksandstuff.redstone.VibrationBus
+import org.everbuild.blocksandstuff.common.event.FluidDestroyedBlockEvent
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -65,6 +66,11 @@ object SculkSensorRegistration {
         handler.addListener(PlayerBlockBreakEvent::class.java) { event ->
             if (isWoolOrCarpet(event.block)) return@addListener
             VibrationBus.emit(event.instance, event.blockPosition, FREQUENCY_BLOCK_DESTROY)
+        }
+        handler.addListener(FluidDestroyedBlockEvent::class.java) { event ->
+            if (!isWoolOrCarpet(event.block)) {
+                VibrationBus.emit(event.instance, event.blockPosition, FREQUENCY_BLOCK_DESTROY)
+            }
         }
         handler.addListener(PlayerMoveEvent::class.java) { event ->
             val player = event.player

@@ -14,6 +14,12 @@ import org.everbuild.blocksandstuff.fluids.event.BlockFluidReplacementEvent
 import java.util.EnumMap
 import kotlin.math.max
 import net.minestom.server.MinecraftServer
+import net.minestom.server.instance.block.BlockTags
+import net.minestom.server.network.packet.server.play.WorldEventPacket
+import net.minestom.server.utils.PacketSendingUtils
+import net.minestom.server.worldevent.WorldEvent
+import org.everbuild.blocksandstuff.common.event.FluidDestroyedBlockEvent
+import org.everbuild.blocksandstuff.fluids.waterFreezesBesideBlueIce
 
 abstract class FlowableFluid(
     defaultBlock: Block,
@@ -24,6 +30,10 @@ abstract class FlowableFluid(
         point: Point,
         block: Block,
     ) {
+        if (waterFreezesBesideBlueIce(instance, point, block)) {
+            instance.setBlock(point, Block.BRITTLE_ICE)
+            return
+        }
         var varBlock = block
         try {
             if (!isSource(varBlock)) {
@@ -92,6 +102,7 @@ abstract class FlowableFluid(
                 continue
             }
             flow(instance, offset, currentBlock, direction, newBlock)
+            if (instance.getBlock(offset).compare(Block.BRITTLE_ICE)) continue
 
             for (interactionDirection in Direction.HORIZONTAL) {
                 if (interactionDirection == direction.opposite()) {
@@ -190,22 +201,11 @@ abstract class FlowableFluid(
         // (Might not work with some special blocks)
         // If there is anything wrong it is most likely this method :D
 
-        return if (block.liquid()) {
-            when (face) {
-                // return isSource(block) || getLevel(block) == 8;
-                Direction.UP -> fromBlock.liquid() || block.solid() || block.air()
-
-                // return isSource(fromBlock) || getLevel(fromBlock) == 8;
-                Direction.DOWN -> fromBlock.liquid() || fromBlock.solid() || fromBlock.air()
-
-                else -> true
-            }
-        } else {
-            when (face) {
-                Direction.UP -> block.solid() || block.air()
-                Direction.DOWN -> block.solid() || block.air()
-                else -> block.solid() || block.air()
-            }
+        if (!block.liquid()) return block.solid() || block.air() || block.replaceable()
+        return when (face) {
+            Direction.UP -> fromBlock.liquid() || block.solid() || block.air() || fromBlock.replaceable()
+            Direction.DOWN -> fromBlock.liquid() || fromBlock.solid() || fromBlock.air() || fromBlock.replaceable()
+            else -> true
         }
     }
 
@@ -451,7 +451,17 @@ abstract class FlowableFluid(
         // TODO waterloggable check
 
         val dimensionType = MinecraftServer.getDimensionTypeRegistry()[instance.dimensionType] ?: return
-        if (point.y() >= dimensionType.minY()) instance.setBlock(point, newBlock)
+        if (point.y() < dimensionType.minY()) return
+        val result = if (waterFreezesBesideBlueIce(instance, point, newBlock)) Block.BRITTLE_ICE else newBlock
+        val previous = instance.getBlock(point)
+        instance.setBlock(point, result)
+
+        if (!newBlock.liquid() || previous.air() || previous.liquid() || previous.compare(result)) return
+        val fire = Block.staticRegistry().getTag(BlockTags.FIRE)?.contains(previous) == true
+        val effect = if (fire) WorldEvent.SOUND_EXTINGUISH_FIRE else WorldEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK
+        val viewers = instance.getChunkAt(point)?.viewers.orEmpty()
+        PacketSendingUtils.sendGroupedPacket(viewers, WorldEventPacket(effect.id(), point, previous.stateId(), false))
+        EventDispatcher.call(FluidDestroyedBlockEvent(instance, point.asBlockVec(), previous))
     }
 
     private fun isMatchingAndStill(block: Block): Boolean = MinestomFluids.getFluidOnBlock(block) === this && isSource(block)

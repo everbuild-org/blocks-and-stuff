@@ -1,6 +1,6 @@
 #!/usr/bin/env kotlin
 
-@file:DependsOn("net.minestom:minestom:2026.12.07b-26.3")
+@file:DependsOn("net.minestom:minestom:2026.12.08a-26.4")
 
 import java.io.File
 import java.lang.ProcessBuilder

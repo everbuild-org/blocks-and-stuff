@@ -11,6 +11,7 @@ open class FluidPlacementRule(
 ) : BlockPlacementRule(block) {
     override fun blockPlace(placementState: PlacementState): Block? {
         val placedPoint = placementState.placePosition() // The actual placed position
+        if (waterFreezesBesideBlueIce(placementState.instance() as Instance, placedPoint, block)) return Block.BRITTLE_ICE
         MinestomFluids.scheduleTick(
             placementState.instance() as Instance,
             placedPoint,
@@ -26,6 +27,7 @@ open class FluidPlacementRule(
         val bottomBlock = instance.getBlock(point.sub(0.0, 1.0, 0.0))
 
         MinestomFluids.scheduleUpdateAndNeighbors(instance, point, block)
+        if (waterFreezesBesideBlueIce(instance, point, block)) return Block.BRITTLE_ICE
 
         if (block.isWaterSource()) {
             if (bottomBlock.compare(Block.SOUL_SAND, Block.Comparator.ID)) {

@@ -20,6 +20,7 @@ object VanillaPlacementRules : VanillaRuleset<PlacementGroup, Function<Block, Bl
                 byBlock(Block.BASALT),
                 byBlock(Block.POLISHED_BASALT),
                 byBlock(Block.QUARTZ_PILLAR),
+                byBlock(Block.CALCITE_PILLAR),
                 byBlock(Block.PURPUR_PILLAR),
                 byBlock(Block.BONE_BLOCK),
                 byBlock(Block.DEEPSLATE),
@@ -75,6 +76,7 @@ object VanillaPlacementRules : VanillaRuleset<PlacementGroup, Function<Block, Bl
                 byBlock(Block.SMALL_AMETHYST_BUD),
                 byBlock(Block.MEDIUM_AMETHYST_BUD),
                 byBlock(Block.LARGE_AMETHYST_BUD),
+                byBlock(Block.ICE_CRYSTAL),
             ),
             ::AmethystPlacementRule,
         )
@@ -503,6 +505,12 @@ object VanillaPlacementRules : VanillaRuleset<PlacementGroup, Function<Block, Bl
             ),
             ::GroundedPlantBlockPlacementRule,
         )
+
+    val SMALL_MUSHROOMS =
+        group(all(byBlock(Block.RED_MUSHROOM), byBlock(Block.BROWN_MUSHROOM)), ::SmallMushroomPlacementRule)
+
+    val ICICLE = group(byBlock(Block.ICICLE), ::IciclePlacementRule)
+    val JUKEBOX = group(byBlock(Block.JUKEBOX), ::JukeboxPlacementRule)
 
     val CRAFTER =
         group(

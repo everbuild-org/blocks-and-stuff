@@ -85,7 +85,6 @@
 - [ ] minecraft:brown_concrete_slab
 - [ ] minecraft:brown_concrete_stairs
 - [ ] minecraft:brown_glazed_terracotta
-- [ ] minecraft:brown_mushroom
 - [ ] minecraft:brown_mushroom_block
 - [ ] minecraft:brown_shulker_box
 - [ ] minecraft:brown_stained_glass
@@ -99,6 +98,10 @@
 - [ ] minecraft:bush
 - [ ] minecraft:cactus_flower
 - [ ] minecraft:calcite
+- [ ] minecraft:calcite_pillar
+- [ ] minecraft:calcite_slab
+- [ ] minecraft:calcite_stairs
+- [ ] minecraft:calcite_wall
 - [ ] minecraft:calibrated_sculk_sensor
 - [ ] minecraft:carved_pumpkin
 - [ ] minecraft:cave_air
@@ -112,11 +115,13 @@
 - [ ] minecraft:chiseled_cinnabar
 - [ ] minecraft:chiseled_deepslate
 - [ ] minecraft:chiseled_nether_bricks
+- [ ] minecraft:chiseled_packed_ice
 - [ ] minecraft:chiseled_polished_blackstone
 - [ ] minecraft:chiseled_quartz_block
 - [ ] minecraft:chiseled_red_sandstone
 - [ ] minecraft:chiseled_resin_bricks
 - [ ] minecraft:chiseled_sandstone
+- [ ] minecraft:chiseled_soulshale
 - [ ] minecraft:chiseled_stone_bricks
 - [ ] minecraft:chiseled_sulfur
 - [ ] minecraft:chiseled_tuff
@@ -306,6 +311,7 @@
 - [ ] minecraft:honey_block
 - [ ] minecraft:honeycomb_block
 - [ ] minecraft:hopper
+- [ ] minecraft:ice_crystal
 - [ ] minecraft:infested_chiseled_stone_bricks
 - [ ] minecraft:infested_cobblestone
 - [ ] minecraft:infested_cracked_stone_bricks
@@ -454,6 +460,10 @@
 - [ ] minecraft:oxeye_daisy
 - [ ] minecraft:oxidized_copper_chest
 - [ ] minecraft:packed_ice
+- [ ] minecraft:packed_ice_brick_slab
+- [ ] minecraft:packed_ice_brick_stairs
+- [ ] minecraft:packed_ice_brick_wall
+- [ ] minecraft:packed_ice_bricks
 - [ ] minecraft:packed_mud
 - [ ] minecraft:pale_hanging_moss
 - [ ] minecraft:pale_moss_block
@@ -501,6 +511,14 @@
 - [ ] minecraft:polished_blackstone_slab
 - [ ] minecraft:polished_blackstone_stairs
 - [ ] minecraft:polished_blackstone_wall
+- [ ] minecraft:polished_calcite
+- [ ] minecraft:polished_calcite_brick_slab
+- [ ] minecraft:polished_calcite_brick_stairs
+- [ ] minecraft:polished_calcite_brick_wall
+- [ ] minecraft:polished_calcite_bricks
+- [ ] minecraft:polished_calcite_slab
+- [ ] minecraft:polished_calcite_stairs
+- [ ] minecraft:polished_calcite_wall
 - [ ] minecraft:polished_cinnabar
 - [ ] minecraft:polished_cinnabar_slab
 - [ ] minecraft:polished_cinnabar_stairs
@@ -575,7 +593,6 @@
 - [ ] minecraft:red_concrete_slab
 - [ ] minecraft:red_concrete_stairs
 - [ ] minecraft:red_glazed_terracotta
-- [ ] minecraft:red_mushroom
 - [ ] minecraft:red_mushroom_block
 - [ ] minecraft:red_nether_brick_slab
 - [ ] minecraft:red_nether_brick_stairs
@@ -643,6 +660,10 @@
 - [ ] minecraft:smooth_stone_slab
 - [ ] minecraft:sniffer_egg
 - [ ] minecraft:snow_block
+- [ ] minecraft:snow_brick_slab
+- [ ] minecraft:snow_brick_stairs
+- [ ] minecraft:snow_brick_wall
+- [ ] minecraft:snow_bricks
 - [ ] minecraft:soul_lantern
 - [ ] minecraft:soul_sand
 - [ ] minecraft:soul_soil
@@ -838,10 +859,12 @@
 - [x] minecraft:brain_coral_fan
 - [x] minecraft:brain_coral_wall_fan
 - [x] minecraft:brewing_stand
+- [x] minecraft:brittle_ice
 - [x] minecraft:brown_bed
 - [x] minecraft:brown_candle
 - [x] minecraft:brown_candle_cake
 - [x] minecraft:brown_concrete_powder
+- [x] minecraft:brown_mushroom
 - [x] minecraft:bubble_coral
 - [x] minecraft:bubble_coral_block
 - [x] minecraft:bubble_coral_fan
@@ -972,6 +995,7 @@
 - [x] minecraft:horn_coral_fan
 - [x] minecraft:horn_coral_wall_fan
 - [x] minecraft:ice
+- [x] minecraft:icicle
 - [x] minecraft:jukebox
 - [x] minecraft:jungle_button
 - [x] minecraft:jungle_door
@@ -1148,6 +1172,7 @@
 - [x] minecraft:red_candle
 - [x] minecraft:red_candle_cake
 - [x] minecraft:red_concrete_powder
+- [x] minecraft:red_mushroom
 - [x] minecraft:red_poplar_leaves
 - [x] minecraft:red_shrub
 - [x] minecraft:redstone_wire

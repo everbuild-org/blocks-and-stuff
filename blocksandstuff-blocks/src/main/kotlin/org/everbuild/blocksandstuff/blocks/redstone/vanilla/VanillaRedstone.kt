@@ -28,6 +28,7 @@ fun RedstoneRegistry.registerVanillaComponents() {
     register(ComponentSelector.ByBlock(Block.DAYLIGHT_DETECTOR)) { DaylightDetectorComponent() }
     register(ComponentSelector.ByBlock(Block.TARGET)) { TargetComponent() }
     register(ComponentSelector.ByBlock(Block.NOTE_BLOCK)) { NoteBlockComponent() }
+    register(ComponentSelector.ByBlock(Block.JUKEBOX)) { JukeboxComponent() }
     register(ComponentSelector.ByBlock(Block.BELL)) { BellComponent() }
     register(ComponentSelector.ByBlock(Block.DRAGON_HEAD)) { DragonHeadComponent() }
     register(ComponentSelector.ByBlock(Block.DRAGON_WALL_HEAD)) { DragonHeadComponent() }
