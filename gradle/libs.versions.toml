@@ -1,6 +1,6 @@
 [versions]
 kotlin-version = "2.5.0"
-minestom = "2026.12.07b-26.3"
+minestom = "2026.12.08a-26.4"
 tinylog = "2.8.1"
 slf4j = "2.0.20"
 junit = "6.1.3"

@@ -59,7 +59,6 @@ minecraft:zombie_wall_head
 minecraft:wither_skeleton_wall_skull
 minecraft:skeleton_wall_skull
 minecraft:cave_vines_plant
-minecraft:jukebox
 minecraft:respawn_anchor
 minecraft:sculk_sensor
 minecraft:sculk_shrieker
@@ -83,6 +82,7 @@ minecraft:structure_block
 minecraft:powder_snow_cauldron
 minecraft:sculk_catalyst
 minecraft:frosted_ice
+minecraft:brittle_ice
 minecraft:nether_portal
 minecraft:bubble_column
 minecraft:moving_piston

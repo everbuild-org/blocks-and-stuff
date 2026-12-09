@@ -15,6 +15,7 @@ import org.everbuild.blocksandstuff.blocks.behavior.DropperHandler
 import org.everbuild.blocksandstuff.blocks.behavior.EnderChestHandler
 import org.everbuild.blocksandstuff.blocks.behavior.HopperHandler
 import org.everbuild.blocksandstuff.blocks.behavior.ShulkerClickGuard
+import org.everbuild.blocksandstuff.common.tag.BlockTags
 
 object ContainerRegistrations {
     private const val EJECTOR_SIZE = 9
@@ -42,6 +43,22 @@ object ContainerRegistrations {
     fun registerDefault() {
         registerChest("minecraft:chest")
         registerChest("minecraft:trapped_chest")
+        for (copperChest in BlockTags.getTaggedWith("minecraft:copper_chests")) {
+            val name = copperChest.key().value()
+            val (open, close) = when {
+                name.contains("weathered") -> SoundEvent.BLOCK_COPPER_CHEST_WEATHERED_OPEN to SoundEvent.BLOCK_COPPER_CHEST_WEATHERED_CLOSE
+                name.contains("oxidized") -> SoundEvent.BLOCK_COPPER_CHEST_OXIDIZED_OPEN to SoundEvent.BLOCK_COPPER_CHEST_OXIDIZED_CLOSE
+                else -> SoundEvent.BLOCK_COPPER_CHEST_OPEN to SoundEvent.BLOCK_COPPER_CHEST_CLOSE
+            }
+            register(
+                copperChest.key().asString(),
+                "container.chest",
+                InventoryType.CHEST_3_ROW,
+                open,
+                close,
+                ContainerAnimation.BLOCK_EVENT,
+            )
+        }
         register(
             "minecraft:barrel",
             "container.barrel",

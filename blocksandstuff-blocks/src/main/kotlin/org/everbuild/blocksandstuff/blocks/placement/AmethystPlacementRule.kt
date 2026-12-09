@@ -12,7 +12,8 @@ class AmethystPlacementRule(block: Block) : BlockPlacementRule(block) {
     override fun blockPlace(placementState: PlacementState): Block? {
         if (!placementState.canAttach()) return null
         val currentBlock = placementState.instance.getBlock(placementState.placePosition)
-        val waterlogged = currentBlock.isWater()
+        val waterlogged = currentBlock.isWater() &&
+            (!block.compare(Block.ICE_CRYSTAL) || currentBlock.getProperty("level") == "0")
 
         return placementState.block
             .withProperty("waterlogged", waterlogged.toString())
@@ -24,6 +25,10 @@ class AmethystPlacementRule(block: Block) : BlockPlacementRule(block) {
             ?.let { Direction.valueOf(it.uppercase()) } ?: return updateState.currentBlock
         if (updateState.canAttach(BlockFace.fromDirection(supporting))) return updateState.currentBlock
         DroppedItemFactory.maybeDrop(updateState)
-        return Block.AIR
+        return if (block.compare(Block.ICE_CRYSTAL) && updateState.currentBlock.getProperty("waterlogged") == "true") {
+            Block.WATER
+        } else {
+            Block.AIR
+        }
     }
 }

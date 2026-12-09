@@ -13,6 +13,7 @@ import org.everbuild.blocksandstuff.blocks.behavior.BookUseListener
 import org.everbuild.blocksandstuff.blocks.behavior.CushionBehaviour
 import org.everbuild.blocksandstuff.blocks.behavior.CopperDoorSync
 import org.everbuild.blocksandstuff.blocks.behavior.IceBreakListener
+import org.everbuild.blocksandstuff.blocks.behavior.IceStepBehaviour
 import org.everbuild.blocksandstuff.blocks.behavior.FireStarterListener
 import org.everbuild.blocksandstuff.blocks.behavior.PotentSulfurHandler
 import org.everbuild.blocksandstuff.blocks.behavior.SignEditListener
@@ -68,6 +69,7 @@ object BlockBehaviorRuleRegistrations {
         BeaconMenus.enable()
         BedSleepTracker.enable()
         IceBreakListener.enable()
+        IceStepBehaviour.enable(Block.BRITTLE_ICE !in exclude, Block.ICICLE !in exclude)
         FireStarterListener.enable()
         registerRandomTickingGlobally()
         NaturalBlockInteract.enable()
