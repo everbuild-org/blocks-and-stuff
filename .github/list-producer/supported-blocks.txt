@@ -62,6 +62,7 @@ minecraft:verdant_froglight
 minecraft:pearlescent_froglight
 minecraft:hay_block
 minecraft:creaking_heart
+minecraft:polished_blackstone_slab
 minecraft:birch_slab
 minecraft:polished_cinnabar_slab
 minecraft:waxed_cut_copper_slab
@@ -167,7 +168,6 @@ minecraft:cherry_slab
 minecraft:cut_sandstone_slab
 minecraft:polished_sulfur_slab
 minecraft:light_gray_concrete_slab
-minecraft:polished_blackstone_slab
 minecraft:furnace
 minecraft:blast_furnace
 minecraft:smoker
@@ -290,6 +290,7 @@ minecraft:potatoes
 minecraft:melon_stem
 minecraft:wheat
 minecraft:torchflower_crop
+minecraft:birch_leaves
 minecraft:yellow_poplar_leaves
 minecraft:red_poplar_leaves
 minecraft:jungle_leaves
@@ -303,7 +304,6 @@ minecraft:cherry_leaves
 minecraft:orange_poplar_leaves
 minecraft:flowering_azalea_leaves
 minecraft:oak_leaves
-minecraft:birch_leaves
 minecraft:bell
 minecraft:small_dripleaf
 minecraft:big_dripleaf
@@ -381,6 +381,7 @@ minecraft:light_blue_carpet
 minecraft:black_carpet
 minecraft:purple_carpet
 minecraft:moss_carpet
+minecraft:jungle_button
 minecraft:crimson_button
 minecraft:pale_oak_button
 minecraft:bamboo_button
@@ -395,7 +396,6 @@ minecraft:poplar_button
 minecraft:cherry_button
 minecraft:spruce_button
 minecraft:polished_blackstone_button
-minecraft:jungle_button
 minecraft:cactus
 minecraft:campfire
 minecraft:soul_campfire
@@ -442,6 +442,7 @@ minecraft:waxed_exposed_copper_trapdoor
 minecraft:jungle_trapdoor
 minecraft:pale_oak_trapdoor
 minecraft:birch_trapdoor
+minecraft:oak_fence
 minecraft:dark_oak_fence
 minecraft:mangrove_fence
 minecraft:nether_brick_fence
@@ -455,7 +456,6 @@ minecraft:acacia_fence
 minecraft:jungle_fence
 minecraft:crimson_fence
 minecraft:bamboo_fence
-minecraft:oak_fence
 minecraft:oak_fence_gate
 minecraft:pale_oak_fence_gate
 minecraft:spruce_fence_gate
@@ -469,6 +469,7 @@ minecraft:jungle_fence_gate
 minecraft:crimson_fence_gate
 minecraft:bamboo_fence_gate
 minecraft:acacia_fence_gate
+minecraft:oxidized_cut_copper_stairs
 minecraft:smooth_quartz_stairs
 minecraft:red_nether_brick_stairs
 minecraft:polished_blackstone_brick_stairs
@@ -570,7 +571,6 @@ minecraft:brown_concrete_stairs
 minecraft:brown_wool_stairs
 minecraft:cyan_wool_stairs
 minecraft:cobbled_deepslate_stairs
-minecraft:oxidized_cut_copper_stairs
 minecraft:copper_bars
 minecraft:waxed_weathered_copper_bars
 minecraft:iron_bars
@@ -721,6 +721,7 @@ minecraft:crimson_sign
 minecraft:spruce_sign
 minecraft:oak_sign
 minecraft:acacia_sign
+minecraft:acacia_wall_sign
 minecraft:jungle_wall_sign
 minecraft:dark_oak_wall_sign
 minecraft:warped_wall_sign
@@ -733,7 +734,6 @@ minecraft:poplar_wall_sign
 minecraft:birch_wall_sign
 minecraft:spruce_wall_sign
 minecraft:oak_wall_sign
-minecraft:acacia_wall_sign
 minecraft:acacia_hanging_sign
 minecraft:pale_oak_hanging_sign
 minecraft:warped_hanging_sign
