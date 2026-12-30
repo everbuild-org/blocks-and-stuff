@@ -104,6 +104,44 @@ internal class HangingSignPlacementRuleTest {
     }
 
     @Test
+    fun placeCeilingHangingSignBelowHangingSign() {
+        val player = mock<Player> { on { position } doReturn Pos(0.0, 65.0, 0.0, 0f, 0f) }
+        instance.setBlock(Pos(0.0, 64.0, 0.0), Block.STONE)
+        placeHangingSign(player, Pos(0.0, 63.0, 0.0), BlockFace.BOTTOM)
+
+        placeHangingSign(player, Pos(0.0, 62.0, 0.0), BlockFace.BOTTOM)
+
+        val chained = instance.getBlock(Pos(0.0, 62.0, 0.0))
+        Assertions.assertTrue(
+            chained.compare(Block.OAK_HANGING_SIGN),
+            "expected chained hanging sign, got ${chained.name()}",
+        )
+        Assertions.assertEquals("false", chained.getProperty("attached"))
+        Assertions.assertEquals("8", chained.getProperty("rotation"))
+    }
+
+    private fun placeHangingSign(
+        player: Player,
+        pos: Pos,
+        face: BlockFace,
+    ) {
+        instance.placeBlock(
+            PlayerPlacement(
+                Block.OAK_HANGING_SIGN.withHandler(handler),
+                Block.AIR,
+                instance,
+                pos,
+                player,
+                null,
+                face,
+                0f,
+                0f,
+                0f,
+            ),
+        )
+    }
+
+    @Test
     fun ceilingHangingSignStaysAfterUnrelatedNeighborUpdate() {
         val player = mock<Player> { on { position } doReturn Pos(0.0, 65.0, 0.0) }
         instance.setBlock(Pos(0.0, 64.0, 0.0), Block.STONE)
