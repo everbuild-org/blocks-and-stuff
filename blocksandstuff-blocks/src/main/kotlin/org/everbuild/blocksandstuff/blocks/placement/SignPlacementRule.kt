@@ -75,7 +75,9 @@ class SignPlacementRule(block: Block) : BlockPlacementRule(block) {
             Block.MANGROVE_SIGN to Block.MANGROVE_WALL_SIGN,
             Block.OAK_SIGN to Block.OAK_WALL_SIGN,
             Block.SPRUCE_SIGN to Block.SPRUCE_WALL_SIGN,
-            Block.WARPED_SIGN to Block.WARPED_WALL_SIGN
+            Block.WARPED_SIGN to Block.WARPED_WALL_SIGN,
+            Block.POPLAR_SIGN to Block.POPLAR_WALL_SIGN,
+            Block.PALE_OAK_SIGN to Block.PALE_OAK_WALL_SIGN
         )
     }
 }

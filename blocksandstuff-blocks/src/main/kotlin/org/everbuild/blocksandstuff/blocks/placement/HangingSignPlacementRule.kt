@@ -1,17 +1,23 @@
 package org.everbuild.blocksandstuff.blocks.placement
 
 import kotlin.math.abs
+import net.kyori.adventure.key.Key
 import net.minestom.server.coordinate.Point
 import net.minestom.server.instance.block.Block
 import net.minestom.server.instance.block.BlockFace
 import net.minestom.server.instance.block.rule.BlockPlacementRule
 import net.minestom.server.utils.Direction
 import org.everbuild.blocksandstuff.common.item.DroppedItemFactory
+import org.everbuild.blocksandstuff.common.tag.BlockTags
+import org.everbuild.blocksandstuff.common.utils.getAxis
 import org.everbuild.blocksandstuff.common.utils.getYaw
 import org.everbuild.blocksandstuff.common.utils.isWater
 import org.everbuild.blocksandstuff.common.utils.rotateL
 import org.everbuild.blocksandstuff.common.utils.rotateR
 import org.everbuild.blocksandstuff.common.utils.sixteenStepRotation
+
+private val hangingSignKeys: Set<Key> =
+    BlockTags.getTaggedWith("minecraft:all_hanging_signs").mapTo(HashSet()) { it.key() }
 
 class HangingSignPlacementRule(block: Block) : BlockPlacementRule(block) {
     override fun blockPlace(state: PlacementState): Block? {
@@ -49,19 +55,36 @@ class HangingSignPlacementRule(block: Block) : BlockPlacementRule(block) {
         if (above.air()) return null
 
         val isAboveFull = above.collisionShape().isFaceFull(BlockFace.BOTTOM)
-        val attached = !isAboveFull
+        val playerDirection = BlockFace.fromYaw(state.playerPosition?.yaw ?: 0f).toDirection()
+        var attached = !isAboveFull
+        if (attached && !state.isPlayerShifting && above.key() in hangingSignKeys) {
+            val aboveAxis = hangingSignAxis(above)
+            if (aboveAxis != null && aboveAxis == playerDirection.getAxis()) {
+                attached = false
+            }
+        }
         val rotation =
             if (attached) {
                 (state.sixteenStepRotation() + 8) % 16
             } else {
-                val direction = BlockFace.fromYaw(state.playerPosition?.yaw ?: 0f).toDirection()
-                rotationSegment(direction.opposite().getYaw())
+                rotationSegment(playerDirection.opposite().getYaw())
             }
 
         return state.block
             .withProperty("rotation", rotation.toString())
             .withProperty("attached", attached.toString())
             .withProperty("waterlogged", waterlogged)
+    }
+
+    private fun hangingSignAxis(block: Block): String? {
+        block.getProperty("facing")?.let {
+            return BlockFace.valueOf(it.uppercase()).toDirection().getAxis()
+        }
+        return when (block.getProperty("rotation")?.toIntOrNull()) {
+            0, 8 -> "z"
+            4, 12 -> "x"
+            else -> null
+        }
     }
 
     private fun placeWall(state: PlacementState, clickedFace: BlockFace, waterlogged: String): Block? {
