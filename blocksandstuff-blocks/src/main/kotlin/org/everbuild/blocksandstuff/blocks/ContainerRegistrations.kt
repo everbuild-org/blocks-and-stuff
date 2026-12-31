@@ -3,6 +3,7 @@ package org.everbuild.blocksandstuff.blocks
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.minestom.server.MinecraftServer
+import net.minestom.server.instance.block.BlockManager
 import net.minestom.server.inventory.InventoryType
 import net.minestom.server.sound.SoundEvent
 import org.everbuild.blocksandstuff.blocks.behavior.BlockContainerHandler
@@ -16,6 +17,10 @@ import org.everbuild.blocksandstuff.blocks.behavior.EnderChestHandler
 import org.everbuild.blocksandstuff.blocks.behavior.HopperHandler
 import org.everbuild.blocksandstuff.blocks.behavior.ShulkerClickGuard
 import org.everbuild.blocksandstuff.common.tag.BlockTags
+import org.everbuild.blocksandstuff.recipes.smelting.AbstractSmeltingHandler
+import org.everbuild.blocksandstuff.recipes.smelting.blast_furnace.BlastFurnaceHandler
+import org.everbuild.blocksandstuff.recipes.smelting.furnace.FurnaceHandler
+import org.everbuild.blocksandstuff.recipes.smelting.smoker.SmokerHandler
 
 object ContainerRegistrations {
     private const val EJECTOR_SIZE = 9
@@ -74,6 +79,7 @@ object ContainerRegistrations {
         registerHopper()
         registerDropper()
         registerDispenser()
+        registerSmeltingIfAbsent()
         MinecraftServer.getBlockManager().registerHandler("minecraft:crafter") { CrafterHandler() }
         CrafterSessions.registerDefault()
         MinecraftServer.getBlockManager().registerHandler("minecraft:ender_chest") { EnderChestHandler() }
@@ -118,6 +124,22 @@ object ContainerRegistrations {
             DispenserHandler(key, archetype)
         }
     }
+    private fun registerSmeltingIfAbsent() {
+        val blocks = MinecraftServer.getBlockManager()
+        registerIfAbsent(blocks, "minecraft:furnace") { FurnaceHandler() }
+        registerIfAbsent(blocks, "minecraft:blast_furnace") { BlastFurnaceHandler() }
+        registerIfAbsent(blocks, "minecraft:smoker") { SmokerHandler() }
+    }
+
+    private fun registerIfAbsent(
+        blocks: BlockManager,
+        blockKey: String,
+        factory: () -> AbstractSmeltingHandler,
+    ) {
+        if (blocks.getHandler(blockKey) != null) return
+        blocks.registerHandler(blockKey, factory)
+    }
+
     private fun registerChest(blockKey: String) {
         register(
             blockKey,
