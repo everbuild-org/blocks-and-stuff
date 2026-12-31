@@ -5,6 +5,7 @@ import net.minestom.server.MinecraftServer
 import net.minestom.server.event.player.PlayerSpawnEvent
 import net.minestom.server.instance.block.BlockManager
 import net.minestom.server.network.packet.client.play.ClientClickWindowButtonPacket
+import net.minestom.server.recipe.Recipe
 import org.everbuild.blocksandstuff.recipes.api.BurnTimeResolver
 import org.everbuild.blocksandstuff.recipes.api.ItemController
 import org.everbuild.blocksandstuff.recipes.api.StashController
@@ -30,6 +31,7 @@ class RecipeRegistrations {
     val recipeNamespaces = mutableListOf<String>()
     private val recipeSources = mutableListOf<DataSource>()
     private var recipeDefinitions: Supplier<out Map<Key, RecipeModel>>? = null
+    private var loadedRecipes: List<Recipe> = emptyList()
 
     val registrations = FeatureRegistration.entries.toMutableList()
 
@@ -53,8 +55,8 @@ class RecipeRegistrations {
     }
 
     /**
-     * Reads caller-managed recipe definitions once during [apply]. Supplied definitions override
-     * file-backed recipes with the same key and respect the configured namespace filter.
+     * Supplies caller-managed recipe definitions, read during [apply] and re-read on [reload].
+     * Supplied definitions override file-backed recipes with the same key and respect the configured namespace filter.
      */
     fun recipeDefinitions(definitions: Supplier<out Map<Key, RecipeModel>>): RecipeRegistrations {
         recipeDefinitions = definitions
@@ -96,7 +98,7 @@ class RecipeRegistrations {
         itemController?.let { RecipeFactory.itemController = it }
         stashController?.let { RecipeFactory.stashController = it }
 
-        RecipeLoader.loadAllRecipes(recipeNamespaces.toSet(), recipeSources, recipeDefinitions?.get().orEmpty())
+        replaceRecipes()
 
         val blocks = MinecraftServer.getBlockManager()
         val resolver = burnTimeResolver
@@ -114,6 +116,29 @@ class RecipeRegistrations {
         )
 
         logger.info("Registered ${registrations.size} recipe features, ${recipeNamespaces.size} recipe namespaces, and ${recipeSources.size} additional recipe sources.")
+    }
+
+    /**
+     * Re-evaluates the configured recipe sources and definitions, replacing the recipes
+     * previously registered by this instance. Feature handlers are not registered again.
+     */
+    fun reload() {
+        itemController?.let { RecipeFactory.itemController = it }
+        stashController?.let { RecipeFactory.stashController = it }
+        replaceRecipes()
+        logger.info("Reloaded ${loadedRecipes.size} recipes.")
+    }
+
+    private fun replaceRecipes() {
+        val recipes = RecipeLoader.loadRecipes(
+            recipeNamespaces.toSet(),
+            recipeSources,
+            recipeDefinitions?.get().orEmpty()
+        )
+        val manager = MinecraftServer.getRecipeManager()
+        loadedRecipes.forEach(manager::removeRecipe)
+        recipes.forEach(manager::addRecipe)
+        loadedRecipes = recipes
     }
 
     companion object {

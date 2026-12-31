@@ -2,6 +2,7 @@ package org.everbuild.blocksandstuff.recipes.loader
 
 import net.kyori.adventure.key.Key
 import net.minestom.server.MinecraftServer.getRecipeManager
+import net.minestom.server.recipe.Recipe
 import org.everbuild.blocksandstuff.recipes.RecipeFactory
 import org.everbuild.blocksandstuff.recipes.SerializationFactory
 import org.everbuild.blocksandstuff.recipes.api.ItemController
@@ -37,19 +38,19 @@ object RecipeLoader {
     }
 
     fun loadAllRecipes(namespace: String) {
-        loadAllRecipes(setOf(namespace), emptyList())
+        loadRecipes(setOf(namespace), emptyList()).forEach(getRecipeManager()::addRecipe)
     }
 
-    internal fun loadAllRecipes(
+    internal fun loadRecipes(
         namespaces: Set<String>,
         sources: List<DataSource>,
         supplied: Map<Key, RecipeModel> = emptyMap(),
-    ) {
+    ): List<Recipe> {
         val definitions = loadDefinitions(namespaces, sources).toMutableMap()
         supplied.forEach { (key, recipe) ->
             if (namespaces.isEmpty() || key.namespace() in namespaces) definitions[key] = recipe
         }
-        definitions.values.map(RecipeFactory::create).forEach(getRecipeManager()::addRecipe)
+        return definitions.values.map(RecipeFactory::create)
     }
 
     private fun loadDefinitions(namespaces: Set<String>, sources: List<DataSource>): Map<Key, RecipeModel> {

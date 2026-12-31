@@ -174,7 +174,17 @@ RecipeRegistrations.builder()
 
 In Kotlin, use `recipeDefinitions { recipes.snapshot().entries }`. If your recipes refer to custom items, pass your `ItemController` to `RecipeLoader.dataLoader(controller)`.
 
-BAS reads the supplier once in `apply()`. Reloading the Twaddle registry after startup does not update Minestom's registered recipes. Restart the server to pick up recipe changes.
+BAS re-evaluates supplied definitions on each `apply()` and `reload()`.
+
+Call `reload()` on the `RecipeRegistrations` instance to re-evaluate the configured sources and definitions and replace the recipes that instance registered. Feature handlers are not registered again.
+
+```kotlin
+val registrations = RecipeRegistrations.builder()
+    .recipeSource(FolderSource(Path.of("recipe-pack")))
+registrations.apply()
+// after changing recipe files or the Twaddle registry:
+registrations.reload()
+```
 
 ### Combining recipe sources
 
