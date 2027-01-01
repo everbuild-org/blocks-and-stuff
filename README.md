@@ -6,7 +6,7 @@
 ---
 
 <!-- TAG_REPLACEMENT -->
-[![Supported Block Placement Rules](https://img.shields.io/badge/Supported_Block_Placement_Rules-100%25-green?style=for-the-badge)](TODO.md) [![Latest Version](https://img.shields.io/badge/Latest_Version-2.2.1--RELEASE-green?style=for-the-badge)](https://mvn.everbuild.org/#/public/org/everbuild/blocksandstuff)
+[![Supported Block Placement Rules](https://img.shields.io/badge/Supported_Block_Placement_Rules-100%25-green?style=for-the-badge)](TODO.md) [![Latest Version](https://img.shields.io/badge/Latest_Version-2.3.0--RELEASE-green?style=for-the-badge)](https://mvn.everbuild.org/#/public/org/everbuild/blocksandstuff)
 <!-- /TAG_REPLACEMENT -->
 
 This library provides a set of common implementations for blocks and fluids tailored for the Minestom framework. Its
@@ -155,26 +155,45 @@ In Kotlin, call `recipeSource(FolderSource(Path.of("recipe-pack")))` inside `Rec
 
 ### Recipes you load yourself
 
-If your application already uses [Twaddle's data-driven loader](https://twaddle.asorda.net/modules/data-driven/), create and load your own `DataDriven<RecipeModel>`. BAS provides the path pattern and JSON loader:
+If your application already uses [Twaddle's data-driven loader](https://twaddle.asorda.net/modules/data-driven/), create and load your own `DataDriven<RecipeModel>` and bind it directly. BAS provides the path pattern and JSON loader:
 
 ```java
 var recipes = new DataDriven<RecipeModel>();
 var sources = DataSources.create(builder -> builder.addRegistry(recipes, registry ->
     registry.addFolder(RecipeLoader.getRecipePattern(), Path.of("recipe-pack"), RecipeLoader.dataLoader())
 ));
+
+RecipeRegistrations.builder()
+    .recipeDefinitions(recipes)
+    .apply();
+
 var result = sources.reloadBlocking();
 if (!result.getSuccessful()) {
     throw new IllegalStateException("Could not load recipes: " + result.getDiagnostics());
 }
-
-RecipeRegistrations.builder()
-    .recipeDefinitions(() -> recipes.snapshot().getEntries())
-    .apply();
 ```
 
-In Kotlin, use `recipeDefinitions { recipes.snapshot().entries }`. If your recipes refer to custom items, pass your `ItemController` to `RecipeLoader.dataLoader(controller)`.
+In Kotlin, use `recipeDefinitions(recipes)`. If your recipes refer to custom items, pass your `ItemController` to `RecipeLoader.dataLoader(controller)`.
 
-BAS reads the supplier once in `apply()`. Reloading the Twaddle registry after startup does not update Minestom's registered recipes. Restart the server to pick up recipe changes.
+Binding a `DataDriven<RecipeModel>` reads its current snapshot during `apply()` and automatically applies every later successful snapshot publication. The supplier overload, `recipeDefinitions(() -> recipes.snapshot().getEntries())`, and the manual `reload()` method remain available for standalone setups. BAS re-evaluates supplied definitions on each `apply()` and `reload()`.
+
+Call `reload()` on a `RecipeRegistrations` instance to re-evaluate its configured sources and definitions and replace the recipes that instance registered. Feature handlers are not registered again.
+
+```kotlin
+val registrations = RecipeRegistrations.builder()
+    .recipeSource(FolderSource(Path.of("recipe-pack")))
+registrations.apply()
+// after changing recipe files:
+registrations.reload()
+```
+
+Reload behavior:
+
+- A failed source load, invalid/replaced recipe, or registration conflict leaves the previous recipe set intact; rolling back a failed replacement restores the prior recipes.
+- A recipe file that fails to decode keeps its previously registered definition.
+- Recipe replacement is serialized. Connected clients receive fresh recipe declarations and a full recipe book replacement; changed or removed recipes get new display IDs, while unchanged recipes keep their existing IDs.
+- Active smelting operations keep their fuel burn but reset cooking progress when their recipe changes or disappears.
+- Recipes registered independently of BAS are never removed or replaced.
 
 ### Combining recipe sources
 

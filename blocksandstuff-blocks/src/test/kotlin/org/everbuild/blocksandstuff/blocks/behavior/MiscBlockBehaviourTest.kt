@@ -1,6 +1,7 @@
 package org.everbuild.blocksandstuff.blocks.behavior
 
 import net.minestom.server.MinecraftServer
+import net.minestom.server.coordinate.BlockVec
 import net.minestom.server.coordinate.Point
 import net.minestom.server.coordinate.Pos
 import net.minestom.server.entity.Player
@@ -24,6 +25,7 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.util.Random
 
 class MiscBlockBehaviourTest {
     private lateinit var instance: Instance
@@ -498,37 +500,24 @@ class MiscBlockBehaviourTest {
 
     @Test
     fun fireSpreadsOnFlammableFloor() {
-        for (dx in -3..3) {
-            for (dz in -3..3) {
-                instance.setBlock(position.add(dx.toDouble(), 0.0, dz.toDouble()), Block.OAK_PLANKS)
+        val source = BlockVec(position.blockX(), position.blockY() + 1, position.blockZ())
+        val neighbors = buildList {
+            for (dx in -1..1) for (dz in -1..1) {
+                val target = source.add(dx.toDouble(), 0.0, dz.toDouble())
+                instance.setBlock(target.relative(BlockFace.BOTTOM), Block.OAK_PLANKS)
+                if (dx != 0 || dz != 0) add(target)
             }
         }
-        instance.setBlock(position.add(0.0, 1.0, 0.0), Block.FIRE.withProperty("age", "0"))
+        instance.setBlock(source, Block.FIRE)
 
-        var fireCount = 1
-        repeat(50000) {
-            val context = TickActivityContext(Block.FIRE, instance, position.add(0.0, 1.0, 0.0).asBlockVec())
-            FIRE_TICK_RULE.evaluate(context)
-            if (instance.getBlock(position.add(0.0, 1.0, 0.0)).compare(Block.FIRE)) {
-                instance.setBlock(position.add(0.0, 1.0, 0.0), Block.FIRE.withProperty("age", "0"))
-            }
-            fireCount = countFire()
-            if (fireCount > 1) return@repeat
+        val random = Random(7)
+        val rule = fireTickRule { random }
+        repeat(200) {
+            rule.evaluate(TickActivityContext(instance.getBlock(source), instance, source))
+            if (neighbors.any { instance.getBlock(it).compare(Block.FIRE) }) return
         }
 
-        Assertions.assertTrue(fireCount > 1, "fire did not spread")
-    }
-
-    private fun countFire(): Int {
-        var count = 0
-        for (dx in -3..3) {
-            for (dy in -1..3) {
-                for (dz in -3..3) {
-                    if (instance.getBlock(position.add(dx.toDouble(), dy.toDouble(), dz.toDouble())).compare(Block.FIRE)) count++
-                }
-            }
-        }
-        return count
+        Assertions.fail<Unit>("Fire did not spread to a neighboring plank in 200 seeded ticks")
     }
 
     private fun recordDrops(): MutableList<ItemStack> {

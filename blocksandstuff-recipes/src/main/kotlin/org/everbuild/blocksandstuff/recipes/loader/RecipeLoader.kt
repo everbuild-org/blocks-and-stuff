@@ -2,6 +2,7 @@ package org.everbuild.blocksandstuff.recipes.loader
 
 import net.kyori.adventure.key.Key
 import net.minestom.server.MinecraftServer.getRecipeManager
+import net.minestom.server.recipe.Recipe
 import org.everbuild.blocksandstuff.recipes.RecipeFactory
 import org.everbuild.blocksandstuff.recipes.SerializationFactory
 import org.everbuild.blocksandstuff.recipes.api.ItemController
@@ -37,23 +38,31 @@ object RecipeLoader {
     }
 
     fun loadAllRecipes(namespace: String) {
-        loadAllRecipes(setOf(namespace), emptyList())
+        loadRecipes(setOf(namespace), emptyList()).forEach(getRecipeManager()::addRecipe)
     }
 
-    internal fun loadAllRecipes(
+    internal data class RecipeDefinitionLoadResult(
+        val definitions: Map<Key, RecipeModel>,
+        val failedKeys: Set<Key>,
+    )
+
+    internal fun loadRecipes(
         namespaces: Set<String>,
         sources: List<DataSource>,
         supplied: Map<Key, RecipeModel> = emptyMap(),
-    ) {
-        val definitions = loadDefinitions(namespaces, sources).toMutableMap()
+    ): List<Recipe> {
+        val definitions = loadRecipeDefinitions(namespaces, sources).definitions.toMutableMap()
         supplied.forEach { (key, recipe) ->
             if (namespaces.isEmpty() || key.namespace() in namespaces) definitions[key] = recipe
         }
-        definitions.values.map(RecipeFactory::create).forEach(getRecipeManager()::addRecipe)
+        return definitions.values.map(RecipeFactory::create)
     }
 
-    private fun loadDefinitions(namespaces: Set<String>, sources: List<DataSource>): Map<Key, RecipeModel> {
-        if (namespaces.isEmpty() && sources.isEmpty()) return emptyMap()
+    internal fun loadRecipeDefinitions(
+        namespaces: Set<String>,
+        sources: List<DataSource>,
+    ): RecipeDefinitionLoadResult {
+        if (namespaces.isEmpty() && sources.isEmpty()) return RecipeDefinitionLoadResult(emptyMap(), emptySet())
 
         val pattern = object : ResourcePattern {
             override fun key(path: String) = recipePattern.key(path)
@@ -81,10 +90,12 @@ object RecipeLoader {
         result.diagnostics.forEach { logger.debug(it.message) }
 
         var failures = 0
+        val failedKeys = mutableSetOf<Key>()
         val definitions = buildMap {
             recipes.snapshot().entries.forEach { (key, recipe) ->
                 val definition = recipe.getOrElse {
                     failures++
+                    failedKeys += key
                     if (showErrors) logger.warn("Could not load recipe $key from ${it.message}")
                     return@forEach
                 }
@@ -97,6 +108,6 @@ object RecipeLoader {
                     "Set the system property 'blocksandstuff.recipes.showErrors=true' for details."
             )
         }
-        return definitions
+        return RecipeDefinitionLoadResult(definitions, failedKeys)
     }
 }

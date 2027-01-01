@@ -89,6 +89,29 @@ class RecipeLoaderTest {
         assertEquals(ItemStack.of(Material.GOLD_INGOT), recipe.result)
     }
 
+    @Test
+    fun `reload replaces recipes from changed sources`(@TempDir pack: Path) {
+        initRecipeServer()
+        val recipeFile = pack.resolve("data/reload_test/recipe/iron.json")
+        Files.createDirectories(recipeFile.parent)
+        Files.writeString(recipeFile, smeltingRecipe("gold_ingot"))
+
+        val registrations = RecipeRegistrations.builder()
+            .disableRegistrations()
+            .recipeSource(FolderSource(pack))
+        registrations.apply()
+
+        val initial = MinecraftServer.getRecipeManager().recipes.filterIsInstance<FurnaceRecipe>().single()
+        assertEquals(ItemStack.of(Material.GOLD_INGOT), initial.result)
+
+        Files.writeString(recipeFile, smeltingRecipe("copper_ingot"))
+        registrations.reload()
+
+        val reloaded = MinecraftServer.getRecipeManager().recipes.filterIsInstance<FurnaceRecipe>().single()
+        assertTrue(reloaded.matches(ItemStack.of(Material.RAW_IRON)))
+        assertEquals(ItemStack.of(Material.COPPER_INGOT), reloaded.result)
+    }
+
     private fun smeltingRecipe(result: String) = """
         {
           "type": "minecraft:smelting",

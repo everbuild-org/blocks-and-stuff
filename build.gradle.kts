@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "org.everbuild.blocksandstuff"
-version = "2.2.1-RELEASE"
+version = "2.3.0-RELEASE"
 
 allprojects {
     group = rootProject.group

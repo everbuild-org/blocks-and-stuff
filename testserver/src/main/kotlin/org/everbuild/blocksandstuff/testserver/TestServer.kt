@@ -86,6 +86,7 @@ class TestServer(
                 VanillaPlacementRules.allGroups
                     .flatMap { it.blockGroup.allMatching() }
                     .map { it.key().asString() }
+                    .sorted()
 
             File("../.github/list-producer/supported-blocks.txt").writeText(allPlacementRuleBlockKeys.joinToString("\n"))
             println("Written ${allPlacementRuleBlockKeys.size} block keys to file .github/list-producer/supported-blocks.txt")

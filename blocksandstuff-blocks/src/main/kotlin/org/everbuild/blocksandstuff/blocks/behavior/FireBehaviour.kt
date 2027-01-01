@@ -17,12 +17,14 @@ private const val FIRE_MAX_AGE = 15
 private const val FIRE_TICK_CHANCE = 20
 private const val FIRE_SPREAD_CHANCE = 3
 
-val FIRE_TICK_RULE: Rule<TickActivityContext> =
+val FIRE_TICK_RULE: Rule<TickActivityContext> = fireTickRule(::Random)
+
+internal fun fireTickRule(newRandom: () -> Random): Rule<TickActivityContext> =
     Rule("blocksandstuff:fire_tick") { ctx ->
         if (!InstanceOptionsProvider.getForInstance(ctx.instance).fireTick) return@Rule RuleResult.Next
         if (ctx.block.compare(Block.SOUL_FIRE)) return@Rule RuleResult.Next
 
-        val random = Random()
+        val random = newRandom()
         if (random.nextInt(FIRE_TICK_CHANCE) != 0) return@Rule RuleResult.Next
 
         if (!canFireSurvive(ctx.instance, ctx.blockPosition)) {
