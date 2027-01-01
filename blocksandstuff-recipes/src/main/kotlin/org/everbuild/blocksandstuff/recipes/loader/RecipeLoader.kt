@@ -41,20 +41,28 @@ object RecipeLoader {
         loadRecipes(setOf(namespace), emptyList()).forEach(getRecipeManager()::addRecipe)
     }
 
+    internal data class RecipeDefinitionLoadResult(
+        val definitions: Map<Key, RecipeModel>,
+        val failedKeys: Set<Key>,
+    )
+
     internal fun loadRecipes(
         namespaces: Set<String>,
         sources: List<DataSource>,
         supplied: Map<Key, RecipeModel> = emptyMap(),
     ): List<Recipe> {
-        val definitions = loadDefinitions(namespaces, sources).toMutableMap()
+        val definitions = loadRecipeDefinitions(namespaces, sources).definitions.toMutableMap()
         supplied.forEach { (key, recipe) ->
             if (namespaces.isEmpty() || key.namespace() in namespaces) definitions[key] = recipe
         }
         return definitions.values.map(RecipeFactory::create)
     }
 
-    private fun loadDefinitions(namespaces: Set<String>, sources: List<DataSource>): Map<Key, RecipeModel> {
-        if (namespaces.isEmpty() && sources.isEmpty()) return emptyMap()
+    internal fun loadRecipeDefinitions(
+        namespaces: Set<String>,
+        sources: List<DataSource>,
+    ): RecipeDefinitionLoadResult {
+        if (namespaces.isEmpty() && sources.isEmpty()) return RecipeDefinitionLoadResult(emptyMap(), emptySet())
 
         val pattern = object : ResourcePattern {
             override fun key(path: String) = recipePattern.key(path)
@@ -82,10 +90,12 @@ object RecipeLoader {
         result.diagnostics.forEach { logger.debug(it.message) }
 
         var failures = 0
+        val failedKeys = mutableSetOf<Key>()
         val definitions = buildMap {
             recipes.snapshot().entries.forEach { (key, recipe) ->
                 val definition = recipe.getOrElse {
                     failures++
+                    failedKeys += key
                     if (showErrors) logger.warn("Could not load recipe $key from ${it.message}")
                     return@forEach
                 }
@@ -98,6 +108,6 @@ object RecipeLoader {
                     "Set the system property 'blocksandstuff.recipes.showErrors=true' for details."
             )
         }
-        return definitions
+        return RecipeDefinitionLoadResult(definitions, failedKeys)
     }
 }

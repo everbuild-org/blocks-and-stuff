@@ -5,6 +5,7 @@ import net.minestom.server.coordinate.Point
 import net.minestom.server.instance.Instance
 import net.minestom.server.instance.block.Block
 import net.minestom.server.instance.block.BlockHandler
+import net.minestom.server.item.ItemStack
 import net.minestom.server.tag.Tag
 import org.everbuild.blocksandstuff.common.blockinventory.BlockInventoryHandler
 import org.everbuild.blocksandstuff.common.blockinventory.BlockInventoryHolder
@@ -52,7 +53,7 @@ abstract class AbstractSmeltingHandler @JvmOverloads constructor(
         recipeData: SmeltingRecipeData?,
     ): Block {
         if (recipeData == null) {
-            return block.withTag(cookingTimeSpent, 0).withTag(cookingTotalTime, 0)
+            return clearCooking(block)
         }
         return block.withTag(cookingTimeSpent, block.getTag(cookingTimeSpent) + 1)
     }
@@ -63,25 +64,18 @@ abstract class AbstractSmeltingHandler @JvmOverloads constructor(
         val isLit = newBlock.getProperty("lit") == "true"
         val inventory = getInventory(tick.instance, tick.blockPosition)
         if (litTime > 0) {
+            val recipeData = getRecipe(inventory)
             val totalCookingTime = newBlock.getTag(cookingTotalTime)
             val spentCookingTime = newBlock.getTag(cookingTimeSpent)
 
-            if (totalCookingTime == 0L) {
-                val recipeData = getRecipe(inventory)
-                val totalCookingTime = recipeData?.burnTime?.toLong() ?: 0
-
-                newBlock = newBlock.withTag(cookingTotalTime, totalCookingTime).withTag(cookingTimeSpent, 0)
-            } else {
-                val recipeData = getRecipe(inventory)
-
-                if (spentCookingTime < totalCookingTime) {
-                    newBlock = updateCookingTime(newBlock, recipeData)
-                } else if (recipeData != null) {
-                    tick.instance.setBlock(tick.blockPosition, newBlock, false)
-                    insertResult(getInventory(tick.instance, tick.blockPosition), recipeData)
-                    newBlock = tick.instance.getBlock(tick.blockPosition)
-                    newBlock = newBlock.withTag(cookingTimeSpent, 0).withTag(cookingTotalTime, 0)
-                }
+            if (!isActiveRecipe(newBlock, recipeData)) {
+                newBlock = startCooking(newBlock, recipeData)
+            } else if (spentCookingTime < totalCookingTime) {
+                newBlock = updateCookingTime(newBlock, recipeData)
+            } else if (recipeData != null) {
+                tick.instance.setBlock(tick.blockPosition, newBlock, false)
+                insertResult(getInventory(tick.instance, tick.blockPosition), recipeData)
+                newBlock = clearCooking(tick.instance.getBlock(tick.blockPosition))
             }
             litTime = (litTime - 1).toShort()
             newBlock = newBlock.withProperty("lit", "true").withTag(litTimeRemaining, litTime)
@@ -101,6 +95,7 @@ abstract class AbstractSmeltingHandler @JvmOverloads constructor(
                         .withProperty("lit", "false")
                         .withTag(cookingTimeSpent, 0)
                         .withTag(cookingTotalTime, 0)
+                        .withTag(cookingResult, ItemStack.AIR)
             }
         } else {
             if (isLit) {
@@ -121,6 +116,7 @@ abstract class AbstractSmeltingHandler @JvmOverloads constructor(
             cookingTimeSpent,
             cookingTotalTime,
             litTotalTime,
+            cookingResult,
             customName,
         )
 
@@ -156,6 +152,28 @@ abstract class AbstractSmeltingHandler @JvmOverloads constructor(
         val cookingTimeSpent: Tag<Long> = Tag.Long("cooking_time_spent").defaultValue(0L)
         val cookingTotalTime: Tag<Long> = Tag.Long("cooking_total_time").defaultValue(0L)
         val litTotalTime: Tag<Long> = Tag.Long("lit_total_time").defaultValue(0L)
+        val cookingResult: Tag<ItemStack> = Tag.ItemStack("cooking_result").defaultValue(ItemStack.AIR)
         val customName: Tag<List<String>> = Tag.String("custom_name").list()
     }
 }
+
+internal fun isActiveRecipe(block: Block, recipeData: SmeltingRecipeData?): Boolean {
+    val total = block.getTag(AbstractSmeltingHandler.cookingTotalTime)
+    val result = block.getTag(AbstractSmeltingHandler.cookingResult) ?: ItemStack.AIR
+    if (recipeData == null) return total == 0L && result.isAir
+    return total == recipeData.burnTime.toLong() && !result.isAir && result.isSimilar(recipeData.result)
+}
+
+internal fun startCooking(block: Block, recipeData: SmeltingRecipeData?): Block {
+    if (recipeData == null) return clearCooking(block)
+    return block
+        .withTag(AbstractSmeltingHandler.cookingTotalTime, recipeData.burnTime.toLong())
+        .withTag(AbstractSmeltingHandler.cookingTimeSpent, 0L)
+        .withTag(AbstractSmeltingHandler.cookingResult, recipeData.result)
+}
+
+internal fun clearCooking(block: Block): Block =
+    block
+        .withTag(AbstractSmeltingHandler.cookingTotalTime, 0L)
+        .withTag(AbstractSmeltingHandler.cookingTimeSpent, 0L)
+        .withTag(AbstractSmeltingHandler.cookingResult, ItemStack.AIR)
